@@ -1,0 +1,879 @@
+<!DOCTYPE html><html lang="en" data-press-theme="default" data-theme-mode="system"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="color-scheme" content="light dark"/><base href="&#x2F;webui&#x2F;"/><meta name="base" content="&#x2F;webui&#x2F;"/><title>Interactivity | WebUI Framework</title><meta name="description" content="Add component behavior with WebUIElement, reactive properties, template events, refs, and hydration-safe lifecycle hooks."/><meta property="og:title" content="Interactivity | WebUI Framework"/><meta property="og:description" content="Add component behavior with WebUIElement, reactive properties, template events, refs, and hydration-safe lifecycle hooks."/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><!--wc--><link rel="canonical" href="https:&#x2F;&#x2F;microsoft.github.io&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;"/><meta property="og:url" content="https:&#x2F;&#x2F;microsoft.github.io&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;"/><!--/wc--><link rel="icon" href="&#x2F;webui&#x2F;logo.svg"/><style>:root{}@media(prefers-color-scheme:dark){:root{}}@media not (forced-colors:active){:root[data-theme=light]{color-scheme:light;}:root[data-theme=dark]{color-scheme:dark;}}</style>
+  <!--w0--><script type="application/json" id="webui-press-appearance">{"themes":[{"id":"default","label":"Default"}],"defaultTheme":"default","defaultMode":"system","storage":{"theme":"webui-press:/webui/:theme","mode":"webui-press:/webui/:mode"}}</script>
+<script src="/webui/appearance-init-1ce29bdeae8f5765.js"></script>
+  <link rel="stylesheet" href="/webui/docs.css">
+  <link rel="stylesheet" href="/webui/appearance.css">
+  <link rel="stylesheet" href="/webui/theme.css">
+  <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "w8ppn3zr79");</script><!--/w0-->
+  <script>
+    /* Restore independent scroll containers before native snapshots when
+       the shell is parsed. Otherwise skip the animation and restore on
+       DOMContentLoaded without blocking first paint. */
+    (function () {
+      var SIDEBAR_KEY = 'webui-press:sidebar-scroll';
+      var MAIN_KEY_PREFIX = 'webui-press:main-scroll:';
+      function sidebar() { return document.querySelector('.sidebar'); }
+      function main() { return document.querySelector('.main-content'); }
+      function mainKey() { return MAIN_KEY_PREFIX + location.pathname + location.search; }
+      function save() {
+        var s = sidebar();
+        if (s) sessionStorage.setItem(SIDEBAR_KEY, s.scrollTop);
+        var m = main();
+        if (m) sessionStorage.setItem(mainKey(), m.scrollTop);
+      }
+      function restore(event) {
+        var skip = document.querySelector('.skip-link');
+        if (skip) skip.href = location.pathname + location.search + '#main-content';
+        var m = main();
+        var transition = event && event.viewTransition;
+        if (transition && !m) {
+          // Only consume the rejection caused by our cancellation.
+          transition.ready.catch(function (error) {
+            if (!(error instanceof DOMException && error.name === 'AbortError')) throw error;
+          });
+          transition.skipTransition();
+        }
+        var s = sidebar();
+        var v = sessionStorage.getItem(SIDEBAR_KEY);
+        if (s && v !== null) s.scrollTop = +v;
+        if (!m) return;
+        if (!location.hash) {
+          var mv = sessionStorage.getItem(mainKey());
+          if (mv !== null) m.scrollTop = +mv;
+        }
+        if (document.activeElement === document.body) {
+          m.focus({ preventScroll: true });
+        }
+      }
+      window.addEventListener('pageswap', save);
+      window.addEventListener('pagehide', save);
+      if ('onpagereveal' in window) {
+        window.addEventListener('pagereveal', restore);
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', restore, { once: true });
+      } else {
+        restore();
+      }
+    })();
+  </script><link rel="stylesheet" href="docs-outline.css" data-webui-resource="docs-outline" data-webui-strategy="link"><link rel="preload" as="style" href="docs-site-navigation.css"><link rel="preload" as="style" href="docs-search.css"><link rel="preload" as="style" href="docs-sidebar-navigation.css"><link rel="preload" as="style" href="docs-appearance.css"><link rel="preload" as="style" href="docs-theme-toggle.css"><link rel="preload" as="style" href="code-block.css"><link rel="modulepreload" href="/webui/assets/docs-theme-toggle-B2jBwS-2.js"><link rel="modulepreload" href="/webui/assets/docs-outline-DkBU0v7j.js"><link rel="modulepreload" href="/webui/assets/code-block-XAuiXOet.js"></head><body data-layout="doc"><a class="skip-link" href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#main-content">Skip to content</a><header class="nav-bar"><a href="&#x2F;webui&#x2F;" class="logo" aria-label="WebUI Framework home"><img src="&#x2F;webui&#x2F;logo.svg" alt="" width="32" height="32"/><span>WebUI Framework</span></a><!--wc--><docs-site-navigation section="start"><template shadowrootmode="open"><link rel="stylesheet" href="docs-site-navigation.css" data-webui-resource="docs-site-navigation" data-webui-strategy="link"><nav class="nav-links" aria-label="Primary navigation"><!--wr--><!--wi--><a href="&#x2F;webui&#x2F;start&#x2F;" class="nav-link" active>Docs</a><!--wi--><a href="&#x2F;webui&#x2F;ai&#x2F;" class="nav-link">AI</a><!--wi--><a href="&#x2F;webui&#x2F;playground&#x2F;" class="nav-link">Playground</a><!--wi--><a href="https:&#x2F;&#x2F;github.com&#x2F;microsoft&#x2F;webui" class="nav-link">GitHub</a><!--/wr--><slot name="before-actions"></slot><docs-search><template shadowrootmode="open"><link rel="stylesheet" href="docs-search.css" data-webui-resource="docs-search" data-webui-strategy="link"><button class="trigger" aria-label="Search" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><span class="label">Search</span> <kbd>Ctrl/⌘ K</kbd></button><dialog aria-label="Search documentation"><div class="box"><div class="input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="docs-search-input" name="q" type="text" aria-label="Search documentation" placeholder="Search documentation..." autocomplete="off"/></div><div class="results"><!--wc--><!--/wc--><!--wc--><!--/wc--></div><div class="hint">↑↓ Navigate · Enter Select · Esc Close</div></div></dialog></template></docs-search><!--wc--><slot name="appearance"></slot><!--/wc--><slot name="after-actions"></slot><button class="mobile-menu-btn" type="button" aria-label="Open navigation" aria-controls="mobile-navigation" aria-expanded="false"><span aria-hidden="true">☰</span></button></nav><dialog class="mobile-navigation" id="mobile-navigation" aria-labelledby="mobile-navigation-title"><div class="mobile-navigation-panel"><div class="mobile-navigation-header"><strong id="mobile-navigation-title">Browse WebUI</strong><button class="mobile-navigation-close" type="button" aria-label="Close navigation"><span aria-hidden="true">×</span></button></div><nav class="mobile-primary-nav" aria-label="Primary navigation"><!--wr--><!--wi--><a href="&#x2F;webui&#x2F;start&#x2F;" active>Docs</a><!--wi--><a href="&#x2F;webui&#x2F;ai&#x2F;">AI</a><!--wi--><a href="&#x2F;webui&#x2F;playground&#x2F;">Playground</a><!--wi--><a href="https:&#x2F;&#x2F;github.com&#x2F;microsoft&#x2F;webui">GitHub</a><!--/wr--></nav><!--wc--><!--/wc--><!--wc--><div class="mobile-section-nav"><docs-sidebar-navigation variant="mobile"><template shadowrootmode="open"><link rel="stylesheet" href="docs-sidebar-navigation.css" data-webui-resource="docs-sidebar-navigation" data-webui-strategy="link"><nav class="sidebar-navigation" aria-label="Documentation sections"><!--wr--><!--wi--><div class="sidebar-group"><div class="sidebar-title">Start</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start" class="sidebar-link">What is WebUI?</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;installation" class="sidebar-link">Installation</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;first-page" class="sidebar-link">Your first page</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;first-component" class="sidebar-link">Add a component</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;add-interactivity" class="sidebar-link">Add interaction</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;todo-app" class="sidebar-link">Build a Todo app</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Learn</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;components" class="sidebar-link">Components</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><details class="sidebar-branch"><summary class="sidebar-summary"><span>Template syntax</span></summary><ul class="sidebar-children"><!--wc--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives" class="sidebar-link">Overview</a><!--/wc--></li><!--/wc--><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;signals" class="sidebar-link">Text bindings</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;if" class="sidebar-link">Conditions</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;for" class="sidebar-link">Lists and keys</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;virtual" class="sidebar-link">Virtualized lists and grids</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;attributes" class="sidebar-link">Attributes</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;lazy" class="sidebar-link">Lazy policies</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;route" class="sidebar-link">Routes</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;boundary" class="sidebar-link">Streaming boundaries</a><!--/wc--></li><!--/wr--></ul></details><!--/wc--><!--wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity" class="sidebar-link sidebar-link-active">Interactivity</a><!--/wc--><!--wc--><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;lazy" class="sidebar-link">Lazy UI</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;state-management" class="sidebar-link">State and data</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;css-tokens" class="sidebar-link">CSS and themes</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;how-it-works" class="sidebar-link">How rendering works</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;react-comparison" class="sidebar-link">Coming from React</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;why" class="sidebar-link">Why WebUI?</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Build</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;routing" class="sidebar-link">Routing</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;hydration" class="sidebar-link">Hydration</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;performance" class="sidebar-link">Performance guide</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><details class="sidebar-branch"><summary class="sidebar-summary"><span>Backend integrations</span></summary><ul class="sidebar-children"><!--wc--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations" class="sidebar-link">Overview</a><!--/wc--></li><!--/wc--><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;rust" class="sidebar-link">Rust</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node" class="sidebar-link">Node &#x2F; Bun</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;go" class="sidebar-link">Go</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;dotnet" class="sidebar-link">.NET</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;dart" class="sidebar-link">Dart</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;ffi" class="sidebar-link">C &#x2F; FFI</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;wasm" class="sidebar-link">WebAssembly</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;electron" class="sidebar-link">Electron</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;tauri" class="sidebar-link">Tauri</a><!--/wc--></li><!--/wr--></ul></details><!--/wc--><!--wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;serverless-architecture" class="sidebar-link">Service-worker rendering</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Reference</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;examples" class="sidebar-link">Examples</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;benchmarks" class="sidebar-link">Benchmarks</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;cli" class="sidebar-link">CLI</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;best-practices" class="sidebar-link">Best practices</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;plugins" class="sidebar-link">Plugins</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;webui-press" class="sidebar-link">WebUI Press</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;ai" class="sidebar-link">AI authoring reference</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--/wr--></nav></template></docs-sidebar-navigation></div><!--/wc--></div></dialog></template><div slot="appearance"><docs-appearance><template shadowrootmode="open"><link rel="stylesheet" href="docs-appearance.css" data-webui-resource="docs-appearance" data-webui-strategy="link"><button class="trigger" type="button" aria-label="Appearance" title="Appearance" popovertarget="appearance-panel" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.3a2.1 2.1 0 0 0 1.5-3.6 1.6 1.6 0 0 1 1.1-2.7h1.4A3.7 3.7 0 0 0 21 11c0-4.4-4-8-9-8Z"></path><circle cx="7.5" cy="10" r=".8"></circle><circle cx="10.5" cy="6.8" r=".8"></circle><circle cx="15" cy="7.3" r=".8"></circle><circle cx="6.8" cy="14.5" r=".8"></circle></svg></button><div id="appearance-panel" class="panel" role="group" aria-label="Appearance settings" popover><h2>Appearance</h2><slot></slot></div></template><docs-theme-toggle><template shadowrootmode="open"><link rel="stylesheet" href="docs-theme-toggle.css" data-webui-resource="docs-theme-toggle" data-webui-strategy="link"><div role="group" aria-label="Color mode" class="control"><span class="label">Color mode</span><div class="modes"><button type="button" aria-label="System" title="Follow your device's color mode" aria-pressed="true" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8m-4-4v4"></path></svg><span>System</span></button><button type="button" aria-label="Light" title="Use light mode" aria-pressed="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><span>Light</span></button><button type="button" aria-label="Dark" title="Use dark mode" aria-pressed="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.3A8.5 8.5 0 0 1 10.7 3.5a8.5 8.5 0 1 0 9.8 9.8Z"></path></svg><span>Dark</span></button></div></div><!--wc--><!--/wc--></template></docs-theme-toggle></docs-appearance></div></docs-site-navigation><!--/wc--><!--wc--><!--/wc--></header><!--wc--><!--/wc--><!--wc--><div class="layout"><aside class="sidebar" aria-label="Documentation sections"><docs-sidebar-navigation><template shadowrootmode="open"><link rel="stylesheet" href="docs-sidebar-navigation.css" data-webui-resource="docs-sidebar-navigation" data-webui-strategy="link"><nav class="sidebar-navigation" aria-label="Documentation sections"><!--wr--><!--wi--><div class="sidebar-group"><div class="sidebar-title">Start</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start" class="sidebar-link">What is WebUI?</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;installation" class="sidebar-link">Installation</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;first-page" class="sidebar-link">Your first page</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;first-component" class="sidebar-link">Add a component</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;add-interactivity" class="sidebar-link">Add interaction</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;todo-app" class="sidebar-link">Build a Todo app</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Learn</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;components" class="sidebar-link">Components</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><details class="sidebar-branch"><summary class="sidebar-summary"><span>Template syntax</span></summary><ul class="sidebar-children"><!--wc--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives" class="sidebar-link">Overview</a><!--/wc--></li><!--/wc--><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;signals" class="sidebar-link">Text bindings</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;if" class="sidebar-link">Conditions</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;for" class="sidebar-link">Lists and keys</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;virtual" class="sidebar-link">Virtualized lists and grids</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;attributes" class="sidebar-link">Attributes</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;lazy" class="sidebar-link">Lazy policies</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;route" class="sidebar-link">Routes</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;boundary" class="sidebar-link">Streaming boundaries</a><!--/wc--></li><!--/wr--></ul></details><!--/wc--><!--wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity" class="sidebar-link sidebar-link-active">Interactivity</a><!--/wc--><!--wc--><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;lazy" class="sidebar-link">Lazy UI</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;state-management" class="sidebar-link">State and data</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;css-tokens" class="sidebar-link">CSS and themes</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;how-it-works" class="sidebar-link">How rendering works</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;react-comparison" class="sidebar-link">Coming from React</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;why" class="sidebar-link">Why WebUI?</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Build</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;routing" class="sidebar-link">Routing</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;hydration" class="sidebar-link">Hydration</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;performance" class="sidebar-link">Performance guide</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><details class="sidebar-branch"><summary class="sidebar-summary"><span>Backend integrations</span></summary><ul class="sidebar-children"><!--wc--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations" class="sidebar-link">Overview</a><!--/wc--></li><!--/wc--><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;rust" class="sidebar-link">Rust</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node" class="sidebar-link">Node &#x2F; Bun</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;go" class="sidebar-link">Go</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;dotnet" class="sidebar-link">.NET</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;dart" class="sidebar-link">Dart</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;ffi" class="sidebar-link">C &#x2F; FFI</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;wasm" class="sidebar-link">WebAssembly</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;electron" class="sidebar-link">Electron</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;tauri" class="sidebar-link">Tauri</a><!--/wc--></li><!--/wr--></ul></details><!--/wc--><!--wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;serverless-architecture" class="sidebar-link">Service-worker rendering</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Reference</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;examples" class="sidebar-link">Examples</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;benchmarks" class="sidebar-link">Benchmarks</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;cli" class="sidebar-link">CLI</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;best-practices" class="sidebar-link">Best practices</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;plugins" class="sidebar-link">Plugins</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;webui-press" class="sidebar-link">WebUI Press</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;ai" class="sidebar-link">AI authoring reference</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--/wr--></nav></template></docs-sidebar-navigation></aside><main class="main-content" id="main-content" tabindex="-1"><!--wc--><div class="mobile-page-context" aria-label="Current location"><span>Learn</span><span aria-hidden="true">/</span><strong>Interactivity</strong></div><!--/wc--><docs-outline path="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;"><aside class="toc-rail"><nav class="outline-desktop" aria-label="On this page"><h2>On this page</h2><ol><!--wr--><!--wi--><!--wc--><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#runtime-entrypoints">Runtime entrypoints</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#component-files">Component Files</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#the-component-class">The Component Class</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#deferring-offscreen-components">Deferring offscreen components</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#the-template-tag">The &lt;template&gt; Tag</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#attr-html-attributes">@attr - HTML Attributes</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#observable-reactive-state">@observable - Reactive State</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#wait-for-affected-rendering">Wait for affected rendering</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#synchronous-dom-commit-flush-flush">Synchronous DOM commit ( $flush() &#x2F; flush() )</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#wait-for-hydration-or-upgrade-whenhydrated-whenhydrated">Wait for Hydration or Upgrade ( $whenHydrated() &#x2F; whenHydrated() )</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#migrating-render-calls">Migrating render calls</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#react-to-property-changes">React to Property Changes</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#initial-hydration-state">Initial Hydration State</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#derived-state">Derived State</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#template-syntax-for-interactivity">Template Syntax for Interactivity</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#reactive-text">Reactive Text</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#event-binding">Event Binding</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#dom-references">DOM References</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#conditional-rendering">Conditional Rendering</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#boolean-attributes">Boolean Attributes</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#property-bindings">Property Bindings</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#list-rendering">List Rendering</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#event-handling-patterns">Event Handling Patterns</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#direct-method-calls">Direct Method Calls</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#using-the-event-object">Using the Event Object</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#passing-values-from-repeats">Passing Values from Repeats</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#how-event-bindings-are-wired">How Event Bindings Are Wired</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#custom-events-and-parent-child-communication">Custom Events and Parent-Child Communication</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#form-associated-components-and-elementinternals">Form-Associated Components and ElementInternals</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#what-webuiformelement-provides">What WebUIFormElement provides</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#elementinternals-lifecycle-best-practices">ElementInternals lifecycle best practices</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#streaming-text-stream-textjs">Streaming Text ( stream-text.js )</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#loading-static-component-assets">Loading Static Component Assets</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#styling">Styling</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#the-host-selector-shadow-dom-only">The :host Selector (Shadow DOM only)</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#attribute-based-styling">Attribute-Based Styling</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#css-ownership-rules">CSS Ownership Rules</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#ssr-interactivity-lifecycle">SSR + Interactivity Lifecycle</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#1-server-renders-html">1. Server renders HTML</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#2-browser-displays-content">2. Browser displays content</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#3-javascript-loads-and-components-hydrate">3. JavaScript loads and components hydrate</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#4-user-interacts">4. User interacts</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#setting-observable-state-during-setup">Setting observable state during setup</a></li><!--/wc--><!--wi--><!--wc--><li data-level="4"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#development-warning">Development warning</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#when-not-to-hydrate">When NOT to Hydrate</a></li><!--/wc--><!--/wr--></ol></nav><details class="outline-mobile"><summary>On this page</summary><nav aria-label="On this page"><ol><!--wr--><!--wi--><!--wc--><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#runtime-entrypoints">Runtime entrypoints</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#component-files">Component Files</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#the-component-class">The Component Class</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#deferring-offscreen-components">Deferring offscreen components</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#the-template-tag">The &lt;template&gt; Tag</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#attr-html-attributes">@attr - HTML Attributes</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#observable-reactive-state">@observable - Reactive State</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#wait-for-affected-rendering">Wait for affected rendering</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#synchronous-dom-commit-flush-flush">Synchronous DOM commit ( $flush() &#x2F; flush() )</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#wait-for-hydration-or-upgrade-whenhydrated-whenhydrated">Wait for Hydration or Upgrade ( $whenHydrated() &#x2F; whenHydrated() )</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#migrating-render-calls">Migrating render calls</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#react-to-property-changes">React to Property Changes</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#initial-hydration-state">Initial Hydration State</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#derived-state">Derived State</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#template-syntax-for-interactivity">Template Syntax for Interactivity</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#reactive-text">Reactive Text</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#event-binding">Event Binding</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#dom-references">DOM References</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#conditional-rendering">Conditional Rendering</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#boolean-attributes">Boolean Attributes</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#property-bindings">Property Bindings</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#list-rendering">List Rendering</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#event-handling-patterns">Event Handling Patterns</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#direct-method-calls">Direct Method Calls</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#using-the-event-object">Using the Event Object</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#passing-values-from-repeats">Passing Values from Repeats</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#how-event-bindings-are-wired">How Event Bindings Are Wired</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#custom-events-and-parent-child-communication">Custom Events and Parent-Child Communication</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#form-associated-components-and-elementinternals">Form-Associated Components and ElementInternals</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#what-webuiformelement-provides">What WebUIFormElement provides</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#elementinternals-lifecycle-best-practices">ElementInternals lifecycle best practices</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#streaming-text-stream-textjs">Streaming Text ( stream-text.js )</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#loading-static-component-assets">Loading Static Component Assets</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#styling">Styling</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#the-host-selector-shadow-dom-only">The :host Selector (Shadow DOM only)</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#attribute-based-styling">Attribute-Based Styling</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#css-ownership-rules">CSS Ownership Rules</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#ssr-interactivity-lifecycle">SSR + Interactivity Lifecycle</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#1-server-renders-html">1. Server renders HTML</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#2-browser-displays-content">2. Browser displays content</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#3-javascript-loads-and-components-hydrate">3. JavaScript loads and components hydrate</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#4-user-interacts">4. User interacts</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#setting-observable-state-during-setup">Setting observable state during setup</a></li><!--/wc--><!--wi--><!--wc--><li data-level="4"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#development-warning">Development warning</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity&#x2F;#when-not-to-hydrate">When NOT to Hydrate</a></li><!--/wc--><!--/wr--></ol></nav></details></aside></docs-outline><article class="doc-content"><h1 id="interactivity">Interactivity <a class="header-anchor" href="/webui/learn/interactivity/#interactivity" aria-label="Link to Interactivity">#</a></h1><p>Add a TypeScript or JavaScript file when a component needs event handlers,
+browser APIs, or client-owned state. Its HTML and CSS stay in paired files;
+the optional <code>@microsoft/webui-framework</code> runtime connects that behavior to
+server-rendered content.</p><p>WebUI uses <a href="/webui/build/hydration#trusted-types">Trusted Types</a> automatically for compiled
+templates. Applications control enforcement through CSP; raw state HTML is not
+promoted through the compiler policy.</p><h2 id="runtime-entrypoints">Runtime entrypoints <a class="header-anchor" href="/webui/learn/interactivity/#runtime-entrypoints" aria-label="Link to Runtime entrypoints">#</a></h2><p>The default <code>@microsoft/webui-framework</code> entry exports component classes,
+decorators, and data helpers without installing a runtime. Component modules
+import their APIs normally:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; WebUIElement, observable &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework</span><span class="hl-string">'</span>;
+</code></pre></code-block><p>Start rendering once in the application entry, after its imports, passing only
+the optional capabilities your application uses:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; startRuntime &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/runtime.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; registerAotClient &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">./aot/entry.client.mjs</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; linkStyles &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/styles/link.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> <span class="hl-string">'</span><span class="hl-string">./my-component.js</span><span class="hl-string">'</span>;
+
+startRuntime(&#123; client: registerAotClient, styles: linkStyles &#125;);
+</code></pre></code-block><p><code>startRuntime(options?)</code> is lean by default so standard ES module bundlers
+tree-shake unused subsystems automatically. Pass <code>&#123; client: registerAotClient &#125;</code>
+from generated <code>aot/entry.client.mjs</code> to wire your compiled component modules.
+Styleless apps and Light DOM SSR-only Link/Style pages can omit <code>styles</code>. Pass
+<code>&#123; styles &#125;</code> (<code>lightLinkStyles</code>, <code>linkStyles</code>, <code>inlineStyles</code>, or
+<code>moduleStyles</code>, or an array such as <code>[linkStyles, inlineStyles]</code> when
+per-component <code>.link.css</code> / <code>.style.css</code> / <code>.module.css</code> overrides mix
+strategies in one build) for Shadow DOM or client-created styled components;
+pass <code>&#123; staticHosts &#125;</code> for scriptless dormant custom elements; pass
+<code>&#123; renderCompletion &#125;</code> if your components call <code>$whenRendered()</code> directly.
+Initial hydration, route partials, lazy region modules, and component assets
+all share the single installed stylesheet catalog and engine. Component modules
+declare their classes with <code>.define()</code>. <code>startRuntime()</code> registers available
+declarations synchronously; declarations whose compiled module loads later wait
+for it to arrive. Repeated startup calls do not repeat installation.</p><table><thead><tr><th>Entry</th><th>Use</th></tr></thead><tbody><tr><td>Package root</td><td><code>WebUIElement</code>, <code>observable</code>, <code>attr</code>, <code>flush</code>, <code>getSSRState</code>, <code>retainSSRState</code>, <code>hydrationStart</code>, <code>hydrationEnd</code>, and <code>ComponentStyles</code> (side-effect-free)</td></tr><tr><td><code>runtime.js</code></td><td><code>startRuntime(options?)</code> starts hydration and client mounting with pure-ESM opt-in <code>&#123; client, styles, staticHosts, renderCompletion &#125;</code></td></tr><tr><td><code>styles/light-link.js</code></td><td><code>lightLinkStyles</code> - Light DOM <code>&lt;link&gt;</code> stylesheet runtime (<code>--dom light --css link</code>)</td></tr><tr><td><code>styles/link.js</code></td><td><code>linkStyles</code> - Shadow + Light DOM <code>&lt;link&gt;</code> stylesheet runtime (<code>--css link</code>)</td></tr><tr><td><code>styles/style.js</code></td><td><code>inlineStyles</code> - inline <code>&lt;style&gt;</code> harvesting and shared-sheet promotion (<code>--css style</code>)</td></tr><tr><td><code>styles/module.js</code></td><td><code>moduleStyles</code> - CSS Modules import-map and <code>with &#123; type: 'css' &#125;</code> loader (<code>--css module</code>)</td></tr><tr><td><code>static-hosts.js</code></td><td><code>staticHosts</code> - dormant custom-element host runtime for scriptless components</td></tr><tr><td><code>render-completion.js</code></td><td><code>renderCompletion</code> - opt-in <code>$whenRendered()</code> observer (auto-enabled by <code>virtual.js</code> or <code>&lt;if lazy&gt;</code> regions)</td></tr><tr><td><code>hydration.js</code></td><td><code>hydrationCompletion</code> and <code>whenHydrated()</code> - opt-in <code>$whenHydrated()</code> / pre-upgrade hydration completion</td></tr><tr><td><code>streaming-runtime.js</code></td><td><code>startStreaming(options?)</code> - progressive HTML streaming hydration with pure-ESM opt-in <code>&#123; spans, styles, staticHosts &#125;</code></td></tr><tr><td><code>lazy-hydration.js</code></td><td>Visibility-based hydration coordination (<code>w-hydrate="lazy"</code> / <code>w-render="lazy"</code>)</td></tr><tr><td><code>interaction-hydration.js</code></td><td>Interaction-based activation (<code>w-hydrate="interaction"</code>)</td></tr><tr><td><code>island-delegation.js</code></td><td>Lightweight per-island event-delegated resumable loader</td></tr><tr><td><code>virtual.js</code></td><td>Opt-in virtualizer for <code>&lt;for virtual-*&gt;</code> (fixed 1D, measured 1D, 2D grids, segmented rail)</td></tr><tr><td><code>form.js</code></td><td>Opt-in <code>WebUIFormElement</code> base class for Form-Associated Custom Elements</td></tr><tr><td><code>stream-text.js</code></td><td>Opt-in <code>createStreamText()</code> rAF-coalesced <code>Text.appendData()</code> primitive for high-frequency token streaming</td></tr></tbody></table><p><a href="/webui/learn/lazy">Lazy template bodies</a> let an ordinary <code>&lt;if&gt;</code> keep complex UI out
+of initial delivery until it is needed. The build compiles each lazy body into
+a code-split ES module loaded on demand when the condition becomes true.</p><h2 id="component-files">Component Files <a class="header-anchor" href="/webui/learn/interactivity/#component-files" aria-label="Link to Component Files">#</a></h2><p>Keep structure, styles, and behavior separate:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>my-counter/
+├── my-counter.html   ← Template (structure and bindings)
+├── my-counter.css    ← Authored styles
+└── my-counter.ts     ← Behavior (TypeScript class)
+</code></pre></code-block><ul><li><strong>HTML</strong> defines what the component renders and where dynamic values appear</li><li><strong>CSS</strong> styles the component. Light DOM uses the owning tree's global cascade;
+Shadow components use the browser's native boundary</li><li><strong>TypeScript</strong> defines JS-visible reactive properties, event handlers, and component logic</li></ul><p>Components that do not need client-side behavior can omit the TypeScript file:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>product-card/
+├── product-card.html
+└── product-card.css
+</code></pre></code-block><p>Write a custom element class only for authored behavior. <code>@observable</code> and
+<code>@attr</code> are optional; add them when JavaScript needs the value or it is part of
+the component's public API.</p><p>The sibling <code>.ts</code> or <code>.js</code> file is the authored behavior boundary. With
+a proven projection, <code>@observable</code> and <code>@attr</code> fields receive their
+whole values. Template event arguments also receive the fields they read:
+<code>open(project.id)</code> does not require declaring <code>project</code> as an observable.
+Display-only roots remain in the server-rendered DOM.
+Without a client module, bindings, conditionals, and loops still render on the
+server, but the component contributes no projected keys. If the framework is
+loaded, it can later activate the compiled template for browser-applied state or
+soft navigation. If WebUI cannot prove a component's state surface, it
+preserves full state and warns. See
+<a href="/webui/build/hydration">Hydration</a> for the full contract.</p><h2 id="the-component-class">The Component Class <a class="header-anchor" href="/webui/learn/interactivity/#the-component-class" aria-label="Link to The Component Class">#</a></h2><p>Every interactive component extends <code>WebUIElement</code> and registers itself as a custom element:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; WebUIElement, attr, observable &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">export</span> class MyCounter extends WebUIElement &#123;
+  @attr label <span class="hl-keyword">=</span> <span class="hl-string">'</span><span class="hl-string">Count</span><span class="hl-string">'</span>;
+  @observable count <span class="hl-keyword">=</span> <span class="hl-property">0</span>;
+
+  increment(): <span class="hl-keyword">void</span> &#123;
+    this.count += <span class="hl-property">1</span>;
+  &#125;
+&#125;
+
+MyCounter.define(<span class="hl-string">'</span><span class="hl-string">my-counter</span><span class="hl-string">'</span>);
+</code></pre></code-block><p>The matching template (<code>my-counter.html</code>):</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">button</span> @click="&#123;increment()&#125;"&gt;
+  &#123;&#123;label&#125;&#125;: &#123;&#123;count&#125;&#125;
+&lt;/<span class="hl-tag">button</span>&gt;
+</code></pre></code-block><p>Styles for the default Shadow DOM mode (<code>my-counter.css</code>):</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>:host &#123;
+  <span class="hl-property">display</span>: inline-block;
+&#125;
+
+<span class="hl-tag">button</span> &#123;
+  <span class="hl-property">padding</span>: <span class="hl-property">0.5</span><span class="hl-keyword">rem</span> <span class="hl-property">1</span><span class="hl-keyword">rem</span>;
+  <span class="hl-property">font-size</span>: <span class="hl-property">1</span><span class="hl-keyword">rem</span>;
+  <span class="hl-property">cursor</span>: pointer;
+&#125;
+</code></pre></code-block><p>Supply <code>&#123; "label": "Count", "count": 0 &#125;</code> in the initial server state and
+import the component module from your browser entry. Class field defaults do
+not replace the data needed for SSR.</p><h3 id="deferring-offscreen-components">Deferring offscreen components <a class="header-anchor" href="/webui/learn/interactivity/#deferring-offscreen-components" aria-label="Link to Deferring offscreen components">#</a></h3><p>For a component repeated beyond the initial viewport, put the offscreen
+policy on its root template:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">&lt;!--</span><span class="hl-comment"> todo-row.html </span><span class="hl-comment">--&gt;</span>
+&lt;<span class="hl-tag">template</span> <span class="hl-attr">w-render</span>=<span class="hl-string">"</span><span class="hl-string">lazy</span><span class="hl-string">"</span> <span class="hl-attr">w-reserve-block-size</span>=<span class="hl-string">"</span><span class="hl-string">72px</span><span class="hl-string">"</span>&gt;
+  <span class="hl-comment">&lt;!--</span><span class="hl-comment"> Component content </span><span class="hl-comment">--&gt;</span>
+&lt;/<span class="hl-tag">template</span>&gt;
+</code></pre></code-block><p>Select the optional coordinator in the application entry before startup:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; startRuntime &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/runtime.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/lazy-hydration.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> <span class="hl-string">'</span><span class="hl-string">./todo-row.js</span><span class="hl-string">'</span>;
+
+startRuntime();
+</code></pre></code-block><p>This combines visibility-deferred hydration with <code>content-visibility: auto</code>.
+Use <code>w-hydrate="lazy"</code> alone when rendering containment would break layout.
+On an instance, <code>w-hydrate="eager"</code> keeps rendering deferral but hydrates
+immediately; <code>w-render="eager"</code> disables both. Put setup that needs bindings or
+refs in <code>hydratedCallback()</code>.</p><p>See <a href="/webui/learn/directives/lazy">Lazy Component Policy</a> for all combinations.</p><h2 id="the-template-tag">The <code>&lt;template&gt;</code> Tag <a class="header-anchor" href="/webui/learn/interactivity/#the-template-tag" aria-label="Link to The &lt;template&gt; Tag">#</a></h2><p>Unwrapped components default to Shadow DOM. Build with <code>--dom light</code> to render
+unwrapped content directly into the component host.</p><p>A sole bare top-level <code>&lt;template&gt;</code> explicitly selects Light DOM and is unwrapped
+even when the build fallback is Shadow. A template with attributes or
+<code>w-render</code>/<code>w-hydrate</code> is not a mode selector; nested templates remain ordinary
+inert template content.</p><p><strong>Light DOM (<code>--dom light</code>):</strong></p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">&lt;!--</span><span class="hl-comment"> my-counter.html </span><span class="hl-comment">--&gt;</span>
+&lt;<span class="hl-tag">button</span> @click="&#123;increment()&#125;"&gt;&#123;&#123;label&#125;&#125;: &#123;&#123;count&#125;&#125;&lt;/<span class="hl-tag">button</span>&gt;
+</code></pre></code-block><p>The paired CSS remains authored/global in the owning CSS tree. Use ordinary
+selectors such as <code>my-counter</code>; Shadow-only <code>:host</code> and <code>::slotted</code> selectors
+fail in effective Light CSS.</p><p><strong>Authored Shadow island (including inside a Light build):</strong></p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">&lt;!--</span><span class="hl-comment"> todo-app.html </span><span class="hl-comment">--&gt;</span>
+&lt;<span class="hl-tag">template</span> <span class="hl-attr">shadowrootmode</span>=<span class="hl-string">"</span><span class="hl-string">open</span><span class="hl-string">"</span>
+  @toggle-item="&#123;onToggleItem(e)&#125;"
+  @delete-item="&#123;onDeleteItem(e)&#125;"
+&gt;
+  &lt;<span class="hl-tag">h1</span>&gt;&#123;&#123;title&#125;&#125;&lt;/<span class="hl-tag">h1</span>&gt;
+  &lt;<span class="hl-tag">div</span> <span class="hl-attr">class</span>=<span class="hl-string">"</span><span class="hl-string">todo-list</span><span class="hl-string">"</span>&gt;
+    &lt;<span class="hl-tag">for</span> <span class="hl-attr">each</span>=<span class="hl-string">"</span><span class="hl-string">item in items</span><span class="hl-string">"</span>&gt;
+      &lt;<span class="hl-tag">todo-item</span> <span class="hl-attr">id</span>=<span class="hl-string">"</span><span class="hl-string">&#123;&#123;item.id&#125;&#125;</span><span class="hl-string">"</span> <span class="hl-attr">title</span>=<span class="hl-string">"</span><span class="hl-string">&#123;&#123;item.title&#125;&#125;</span><span class="hl-string">"</span>&gt;&lt;/<span class="hl-tag">todo-item</span>&gt;
+    &lt;/<span class="hl-tag">for</span>&gt;
+  &lt;/<span class="hl-tag">div</span>&gt;
+&lt;/<span class="hl-tag">template</span>&gt;
+</code></pre></code-block><p>The open template must be the sole top-level element and wrap the complete
+component. Use it when the component needs runtime Shadow <code>&lt;slot&gt;</code> composition
+or a native Shadow boundary. <strong>Root host events</strong> - listeners on the component
+root that catch events from child elements (<code>@toggle-item</code>, <code>@delete-item</code>,
+<code>@click</code>, <code>@focus.capture</code>) - work on both <code>&lt;template shadowrootmode="open"&gt;</code>
+in Shadow DOM and a sole top-level <code>&lt;template @event="&#123;...&#125;"&gt;</code> in Light DOM.
+For stateless Light DOM primitives that need compile-time <code>&lt;slot&gt;</code> projection
+and zero wrapper elements, wrap the template in <code>&lt;template w-inline&gt;</code> (or
+<code>&lt;template w-inline="host"&gt;</code> to keep the host tag). <code>closed</code>, another value,
+invalid placement, multiple wrappers, or extra top-level content fails the
+build. A native <code>&lt;slot&gt;</code> fails only on standalone Light DOM components that are
+neither Shadow nor <code>&lt;template w-inline&gt;</code>.</p><p>To reach a root binding from a <strong>child component</strong> across a Shadow boundary, an event must <strong>bubble</strong> and be <strong>composed</strong> (<code>this.$emit()</code> always sets both, including for a Light component nested in another component's Shadow tree). A hand-built <code>new CustomEvent('my-event')</code> defaults to neither - bind it on the child element instead, or pass <code>&#123; bubbles: true, composed: true &#125;</code> yourself. In Light DOM, there is no shadow boundary, so bubbling events and <code>.capture</code> listeners on <code>&lt;template&gt;</code> see inner <code>e.target</code> elements directly.</p><p>A root binding lives on the <strong>host element</strong>, so it also catches events targeted at the host itself - what host-interactive components (host <code>tabindex</code>, presentational shadow content) rely on. Across a shadow boundary it does not see non-composed events (<code>change</code>, <code>submit</code>, <code>select</code>, media events); bind those per element - <code>&lt;input @change="&#123;onChange(e)&#125;"&gt;</code>.</p><p>In Shadow DOM, <code>e.target</code> is retargeted to the host for events raised inside the shadow tree; use <code>e.composedPath()[0]</code> to get the element that was actually hit.</p><p>Decorators define how properties behave and how they connect to the template.</p><h3 id="attr-html-attributes"><code>@attr</code> - HTML Attributes <a class="header-anchor" href="/webui/learn/interactivity/#attr-html-attributes" aria-label="Link to @attr - HTML Attributes">#</a></h3><p>Use <code>@attr</code> for values passed from a parent element via HTML attributes. These are part of the component's public API.</p><p><strong>String mode</strong> (default):</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>@attr label <span class="hl-keyword">=</span> <span class="hl-string">'</span><span class="hl-string">Default Label</span><span class="hl-string">'</span>;
+</code></pre></code-block><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">my-counter</span> <span class="hl-attr">label</span>=<span class="hl-string">"</span><span class="hl-string">Items</span><span class="hl-string">"</span>&gt;&lt;/<span class="hl-tag">my-counter</span>&gt;
+</code></pre></code-block><p><strong>Boolean mode</strong> - attribute presence means <code>true</code>, absence means <code>false</code>:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>@attr(&#123; mode: <span class="hl-string">'</span><span class="hl-string">boolean</span><span class="hl-string">'</span> &#125;) disabled <span class="hl-keyword">=</span> <span class="hl-property">false</span>;
+</code></pre></code-block><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">&lt;!--</span><span class="hl-comment"> disabled = true </span><span class="hl-comment">--&gt;</span>
+&lt;<span class="hl-tag">my-button</span> <span class="hl-attr">disabled</span>&gt;&lt;/<span class="hl-tag">my-button</span>&gt;
+
+<span class="hl-comment">&lt;!--</span><span class="hl-comment"> disabled = false </span><span class="hl-comment">--&gt;</span>
+&lt;<span class="hl-tag">my-button</span>&gt;&lt;/<span class="hl-tag">my-button</span>&gt;
+</code></pre></code-block><p>When build-time projection is enabled, <code>@attr</code> property names are included in
+initial state metadata. If SSR already emitted the corresponding host
+attribute, that attribute is authoritative during hydration. Projected state
+fills the property only when the host attribute is absent.
+After a component is connected and hydrated, assigning an <code>@attr</code> property
+reflects its host attribute synchronously. Before connection, values are stored
+and reflected on the first mount, never in the constructor.</p><h3 id="observable-reactive-state"><code>@observable</code> - Reactive State <a class="header-anchor" href="/webui/learn/interactivity/#observable-reactive-state" aria-label="Link to @observable - Reactive State">#</a></h3><p>Use <code>@observable</code> for internal state that changes over time. When an observable value changes, the framework automatically updates any template bindings that reference it.</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>@observable count <span class="hl-keyword">=</span> <span class="hl-property">0</span>;
+@observable items: <span class="hl-property">Item</span>[] <span class="hl-keyword">=</span> [];
+@observable isOpen <span class="hl-keyword">=</span> <span class="hl-property">false</span>;
+</code></pre></code-block><p>Observable values are readable immediately. Changes to bindings are targeted
+and batched in a microtask, so multiple assignments in one turn normally cause
+one DOM update. Use <code>$whenRendered()</code> when subsequent code needs the updated
+DOM. Multiple parent property bindings to the same child are batched too.</p><p>You do not need <code>@observable</code> for values that are only read by the template.
+Add <code>@observable</code> when TypeScript code needs to read or mutate the value, for
+example in an event handler.</p><h3 id="wait-for-affected-rendering">Wait for affected rendering <a class="header-anchor" href="/webui/learn/interactivity/#wait-for-affected-rendering" aria-label="Link to Wait for affected rendering">#</a></h3><p><strong>Change state, await rendering, then use the updated DOM.</strong> Pass
+<code>&#123; renderCompletion &#125;</code> from <code>@microsoft/webui-framework/render-completion.js</code> to
+<code>startRuntime()</code> (installed automatically when
+<code>@microsoft/webui-framework/virtual.js</code> is loaded), then use
+<code>await this.$whenRendered()</code> for focus, scrolling, or other DOM work that
+depends on the change. It waits for this component <strong>and its affected WebUI
+descendants</strong>. Reactive assignments already request rendering; no explicit
+update or flush is needed.</p><p>For example, show a button in the template:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">button</span> @click="&#123;revealAction()&#125;"&gt;Show action&lt;/<span class="hl-tag">button</span>&gt;
+&lt;<span class="hl-tag">if</span> <span class="hl-attr">condition</span>=<span class="hl-string">"</span><span class="hl-string">showAction</span><span class="hl-string">"</span>&gt;
+  &lt;<span class="hl-tag">button</span> <span class="hl-attr">w-ref</span>=<span class="hl-string">"</span><span class="hl-string">&#123;actionButton&#125;</span><span class="hl-string">"</span>&gt;Continue&lt;/<span class="hl-tag">button</span>&gt;
+&lt;/<span class="hl-tag">if</span>&gt;
+</code></pre></code-block><p>Then focus it from the component's event handler:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>@observable showAction <span class="hl-keyword">=</span> <span class="hl-property">false</span>;
+declare actionButton: HTMLButtonElement;
+
+async revealAction(): <span class="hl-property">Promise</span><span class="hl-keyword">&lt;</span><span class="hl-keyword">void</span><span class="hl-keyword">&gt;</span> &#123;
+  this.showAction = true;
+  await this.<span class="hl-attr">$</span><span class="hl-attr">whenRendered</span>();
+  this.actionButton.<span class="hl-attr">focus</span>();
+&#125;
+</code></pre></code-block><p>Declare <code>showAction: false</code> in the initial server state as well. This example
+assumes focus intent is still current when rendering completes. For a wait
+that can outlast the interaction, revalidate that intent before moving focus.
+Routine component teardown needs no <code>try/catch</code>, <code>isConnected</code> check, revision
+counter, or extra scheduling around this pattern.</p><p>The promise preserves batching and waits for a <strong>finite batch of DOM updates</strong>:
+pending work, changes in the current synchronous turn, and updates they cause
+in affected WebUI descendants. This includes Shadow, Light, and slotted
+descendants, activated lazy regions, and DOM insertion already waiting for
+component stylesheets.
+Untouched dormant components are not activated.</p><p>It does <strong>not</strong> wait for later independent updates, timers, fetches, asynchronous
+user callbacks, or non-WebUI rendering. Completion does not imply layout or
+paint, loaded images or fonts, or finished animations. Use this method instead
+of timers or counting microtasks.</p><p>Call it after the component mounts. If it genuinely disconnects or is destroyed
+while the wait is pending, the framework abandons that wait by default: it
+neither rejects nor resumes the code after <code>await</code>. Reconnecting after removal
+does not revive an old wait; new interactions can await rendering normally. A
+call made while disconnected is also abandoned. Synchronous connected DOM moves
+(such as <code>&lt;for&gt;</code> reorders via <code>moveBefore()</code> or fallback <code>insertBefore()</code>, or
+reparenting a connected element with <code>insertBefore()</code> / <code>appendChild()</code>) keep
+the moved element's own waits alive and prune only ancestor waits whose scope
+it left. The same cancellation behavior applies if captured descendant work is
+removed, moves outside the component, or an activated lazy region is cancelled
+independently. Structural removal performed by the captured render still
+completes normally for the parent.
+Abandoned promises stay pending, so do not use plain <code>$whenRendered()</code> as a
+general-purpose task or teardown signal.</p><p>When an async method must return a result or run <code>try/finally</code> cleanup even if
+the component disconnects mid-render (such as a host awaiting
+<code>dialog.openFor(anchor)</code>), pass a post-render callback:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>async openFor(anchor: Element): <span class="hl-property">Promise</span><span class="hl-keyword">&lt;</span>boolean<span class="hl-keyword">&gt;</span> &#123;
+  this.opening = true;
+  try &#123;
+    this.anchor = anchor;
+    this.visible = true;
+    <span class="hl-attr">return</span> (await this.$whenRendered(() =&gt; &#123;
+      this.dialogEl.<span class="hl-attr">showModal</span>();
+      return true;
+    &#125;)) <span class="hl-keyword">?</span><span class="hl-keyword">?</span> <span class="hl-property">false</span>;
+  &#125; <span class="hl-keyword">finally</span> &#123;
+    <span class="hl-number">this</span>.opening <span class="hl-keyword">=</span> <span class="hl-property">false</span>;
+  &#125;
+&#125;
+</code></pre></code-block><p>With a callback, WebUI checks connection state right before invoking it, so
+the callback only runs while the same connection is still active and never
+needs manual <code>isConnected</code> checks. If the wait is cancelled (already
+disconnected, disconnected, destroyed, same-turn reconnected before delivery,
+or captured descendant work lost/cancelled), the callback is skipped and the
+promise resolves <code>undefined</code>. Genuine rendering failures and errors thrown by
+the callback still reject.</p><p>Genuine failures still reject and belong at your application's error boundary:</p><table><thead><tr><th>Failure</th><th>Meaning</th></tr></thead><tbody><tr><td><code>InvalidStateError</code></td><td>The component or affected work is not ready, such as deferred hydration, incomplete streaming, or unloaded definitions/templates. Wait for readiness before making a new request.</td></tr><tr><td>Original error</td><td>Rendering, a property callback, or a required mount stylesheet failed.</td></tr></tbody></table><p>Stylesheet waits have no deadline. Once a promise has settled, later teardown
+cannot cancel its continuation. The DOM can change again before your code
+resumes; focus selection and avoiding focus theft remain application policy.</p><h3 id="synchronous-dom-commit-flush-flush">Synchronous DOM commit (<code>$flush()</code> / <code>flush()</code>) <a class="header-anchor" href="/webui/learn/interactivity/#synchronous-dom-commit-flush-flush" aria-label="Link to Synchronous DOM commit ($flush() / flush())">#</a></h3><p>Default microtask batching plus <code>await this.$whenRendered()</code> is the right
+choice for most interactions, and is required whenever a change can trigger
+asynchronous work such as <code>&lt;if lazy&gt;</code> template packs, component script imports,
+or stylesheet-gated mounts.</p><p>When a caller must read layout or invoke an imperative DOM API in the same
+synchronous turn without awaiting a microtask - for example measuring a
+revealed element, calling <code>focus()</code> / <code>showModal()</code> synchronously during a user
+gesture, or committing updates from an external synchronous store - call
+<code>this.$flush()</code> on any WebUI element or the top-level <code>flush()</code> helper exported
+from <code>@microsoft/webui-framework</code>:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; WebUIElement, flush, observable &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework</span><span class="hl-string">'</span>;
+
+@observable showAction <span class="hl-keyword">=</span> <span class="hl-property">false</span>;
+declare actionButton: HTMLButtonElement;
+
+revealActionSync(): <span class="hl-keyword">void</span> &#123;
+  this.showAction = true;
+  this.<span class="hl-attr">$</span><span class="hl-attr">flush</span>();
+  this.actionButton.<span class="hl-attr">focus</span>();
+&#125;
+</code></pre></code-block><ul><li><strong>Full synchronous cascade:</strong> <code>this.$flush()</code> and <code>flush()</code> commit all
+pending batched updates in FIFO enqueue order, including cascading attribute
+and property updates across affected WebUI descendants.</li><li><strong>Zero extra runtime required:</strong> works with bare <code>startRuntime()</code>; it does
+not require <code>renderCompletion</code>.</li><li><strong>Re-entrancy and error isolation:</strong> safe to call inside <code>&lt;property&gt;Changed</code>
+callbacks, <code>attributeChangedCallback</code>, or nested renders (when called while a
+host is already mid-render, other queued hosts drain immediately up to a
+bounded nesting depth of 32 while deeper calls defer to the enclosing
+iterative drain, and new writes on that active host commit before its
+in-flight render returns). If a component throws during flush, the error
+propagates to the caller while remaining queued components stay scheduled and
+still run.</li><li><strong>Synchronous boundary only:</strong> does not force deferred hydration or wait for
+<code>&lt;if lazy&gt;</code> pack/script loads or stylesheet-gated mounts. Use
+<code>await this.$whenRendered()</code> whenever asynchronous completion is needed.</li></ul><h3 id="wait-for-hydration-or-upgrade-whenhydrated-whenhydrated">Wait for Hydration or Upgrade (<code>$whenHydrated()</code> / <code>whenHydrated()</code>) <a class="header-anchor" href="/webui/learn/interactivity/#wait-for-hydration-or-upgrade-whenhydrated-whenhydrated" aria-label="Link to Wait for Hydration or Upgrade ($whenHydrated() / whenHydrated())">#</a></h3><p><code>$whenRendered()</code> observes reactive updates on an already-mounted component and
+rejects with <code>InvalidStateError</code> when called before mount or while hydration is
+deferred. When application code needs to wait passively for a component to
+upgrade and finish its initial hydration or mount - for example a
+<code>w-hydrate="lazy"</code>, <code>w-render="lazy"</code>, <code>w-hydrate="interaction"</code>, streamed
+<code>&lt;boundary&gt;</code>, pre-mount <code>createElement()</code>, or not-yet-upgraded custom element -
+opt into <code>@microsoft/webui-framework/hydration.js</code>:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; startRuntime &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/runtime.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; registerAotClient &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">./aot/entry.client.mjs</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; hydrationCompletion, whenHydrated &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/hydration.js</span><span class="hl-string">'</span>;
+
+<span class="hl-comment">//</span><span class="hl-comment"> Installs both $whenRendered() and $whenHydrated() on WebUIElement:
+</span>startRuntime(&#123; client: registerAotClient, renderCompletion: hydrationCompletion &#125;);
+
+<span class="hl-comment">//</span><span class="hl-comment"> Works even before the custom element's class has upgraded:
+</span><span class="hl-keyword">const</span> panel <span class="hl-keyword">=</span> <span class="hl-property">document</span>.querySelector(<span class="hl-string">'</span><span class="hl-string">my-lazy-panel</span><span class="hl-string">'</span>)<span class="hl-keyword">!</span>;
+<span class="hl-keyword">await</span> whenHydrated(panel);
+
+<span class="hl-comment">//</span><span class="hl-comment"> Guarded callback form (skips and resolves undefined if disconnected before delivery):
+</span><span class="hl-keyword">const</span> height <span class="hl-keyword">=</span> await whenHydrated(panel, () <span class="hl-keyword">=&gt;</span> panel.offsetHeight);
+
+<span class="hl-comment">//</span><span class="hl-comment"> Inside a WebUIElement subclass method, you can also call this.$whenHydrated():
+</span><span class="hl-comment">//</span><span class="hl-comment"> const height = await this.$whenHydrated(() =&gt; this.panelEl.offsetHeight);
+</span></code></pre></code-block><p><code>$whenHydrated()</code> / <code>whenHydrated()</code> never forces deferred hydration to run
+early, survives synchronous connected DOM moves, skips guarded callbacks on
+disconnect (<code>undefined</code>), and rejects without hanging on missing template
+metadata, mount or <code>hydratedCallback()</code> errors, abandoned streaming boundaries,
+or enclosing <code>lazyerror</code> failures. Apps that do not import
+<code>@microsoft/webui-framework/hydration.js</code> ship zero bytes for it.</p><h3 id="migrating-render-calls">Migrating render calls <a class="header-anchor" href="/webui/learn/interactivity/#migrating-render-calls" aria-label="Link to Migrating render calls">#</a></h3><p>The removal of <code>$update(path?)</code>, <code>$flushUpdates()</code>, and lazy <code>$rendered()</code> is an
+<strong>intentional breaking change</strong>. Migrate existing callers to reactive
+assignments and asynchronous render completion.</p><table><thead><tr><th>Previous API</th><th>Migration</th></tr></thead><tbody><tr><td><code>$update(path?)</code></td><td>Assign an <code>@observable</code> or <code>@attr</code> property to request rendering. For an in-place object or array mutation, replace the observable root instead; awaiting completion does not notify an unobserved mutation.</td></tr><tr><td><code>$flushUpdates()</code></td><td>Prefer making DOM-dependent code asynchronous and awaiting <code>$whenRendered()</code> after changing state. When a caller genuinely needs an immediate synchronous commit in the same turn (without <code>&lt;if lazy&gt;</code> or stylesheet waits), use <code>this.$flush()</code> or top-level <code>flush()</code> from <code>@microsoft/webui-framework</code>, which also commits cascading updates to affected WebUI descendants.</td></tr><tr><td>Lazy <code>$rendered()</code></td><td>Await <code>$whenRendered()</code> on the connected, mounted owner. It includes activated lazy regions and affected descendants, rather than preserving the old owner-only wait.</td></tr></tbody></table><p>For example, replace mutating <code>settings.theme</code> followed by
+<code>$update('settings.theme')</code> with an assignment to the <code>@observable settings</code>
+property:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-number">this</span>.settings <span class="hl-keyword">=</span> &#123; ...this.settings, theme: <span class="hl-string">'</span><span class="hl-string">dark</span><span class="hl-string">'</span> &#125;;
+<span class="hl-keyword">await</span> <span class="hl-number">this</span>.$whenRendered();
+</code></pre></code-block><p><code>$whenRendered()</code> is an asynchronous completion boundary, not an update request.
+For synchronous DOM measurement or imperative APIs that cannot await a
+microtask, use <code>this.$flush()</code> or <code>flush()</code>.</p><h3 id="react-to-property-changes">React to Property Changes <a class="header-anchor" href="/webui/learn/interactivity/#react-to-property-changes" aria-label="Link to React to Property Changes">#</a></h3><p>Implement a <code>&lt;property&gt;Changed(oldValue, newValue)</code> method to synchronize
+behavior with an <code>@attr</code> or <code>@observable</code> property:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>disabledChanged(_oldValue: boolean <span class="hl-keyword">|</span> <span class="hl-property">undefined</span>, newValue: boolean): <span class="hl-keyword">void</span> &#123;
+  this.internals.ariaDisabled = <span class="hl-attr">String</span>(newValue);
+&#125;
+</code></pre></code-block><p>Each initialized property with a callback is reconciled once <strong>after this component's
+DOM, event bindings, and <code>w-ref</code> fields are ready</strong>, with <code>undefined</code> as the
+initial old value and the final field, attribute, or SSR value as the new value.
+Callbacks do not run during construction or deferred hydration. After mounting,
+each assignment invokes its callback synchronously with the previous and new
+values; template bindings still batch in a microtask. Changes while disconnected
+are reconciled on reconnection without repeating the initial callback.
+Constructor-created <code>ElementInternals</code> is available in these callbacks.
+For work that runs only once regardless of property values, use
+<code>hydratedCallback()</code>. Optional resources and deferred descendants may still
+need readiness checks.</p><p>Callback errors propagate. The failed callback is not retried; reconnecting
+the element resumes other pending initial callbacks.</p><h3 id="initial-hydration-state">Initial Hydration State <a class="header-anchor" href="/webui/learn/interactivity/#initial-hydration-state" aria-label="Link to Initial Hydration State">#</a></h3><p>For the initial page, WebUI automatically narrows proven component state to top-level
+<code>@observable</code> and <code>@attr</code> values from authored components. Template bindings
+still render on the server, but they do not automatically become JavaScript
+state. Only components reachable on the active route contribute projected
+values. An unproven component keeps full state with a build warning.</p><p>See <a href="/webui/build/hydration">Hydration</a> for HTML-only components, soft
+navigation, and payload behavior.</p><h3 id="derived-state">Derived State <a class="header-anchor" href="/webui/learn/interactivity/#derived-state" aria-label="Link to Derived State">#</a></h3><p>For derived values like &quot;has items?&quot; or &quot;total count&quot;, use template expressions directly instead of computed properties:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">&lt;!--</span><span class="hl-comment"> Use dot-path expressions in the template </span><span class="hl-comment">--&gt;</span>
+&lt;<span class="hl-tag">if</span> <span class="hl-attr">condition</span>=<span class="hl-string">"</span><span class="hl-string">items.length</span><span class="hl-string">"</span>&gt;
+  &lt;<span class="hl-tag">span</span>&gt;&#123;&#123;items.length&#125;&#125; items&lt;/<span class="hl-tag">span</span>&gt;
+&lt;/<span class="hl-tag">if</span>&gt;
+</code></pre></code-block><p>The condition evaluator supports dot paths (<code>items.length</code>), comparisons (<code>count &gt; 0</code>), truthiness, and negation (<code>!isEmpty</code>). This keeps derived state declarative and works on both server and client.</p><p>For complex derived state that can't be expressed in template syntax, compute it on the server and provide it in the JSON state, or compute it in an event handler and store it in an <code>@observable</code>.</p><h2 id="template-syntax-for-interactivity">Template Syntax for Interactivity <a class="header-anchor" href="/webui/learn/interactivity/#template-syntax-for-interactivity" aria-label="Link to Template Syntax for Interactivity">#</a></h2><h3 id="reactive-text">Reactive Text <a class="header-anchor" href="/webui/learn/interactivity/#reactive-text" aria-label="Link to Reactive Text">#</a></h3><p>Use double curly braces to bind property values into the template:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">span</span>&gt;&#123;&#123;label&#125;&#125;: &#123;&#123;count&#125;&#125;&lt;/<span class="hl-tag">span</span>&gt;
+&lt;<span class="hl-tag">p</span>&gt;Hello, &#123;&#123;user.name&#125;&#125;!&lt;/<span class="hl-tag">p</span>&gt;
+</code></pre></code-block><h3 id="event-binding">Event Binding <a class="header-anchor" href="/webui/learn/interactivity/#event-binding" aria-label="Link to Event Binding">#</a></h3><p>Attach event handlers with <code>@event</code> syntax:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">&lt;!--</span><span class="hl-comment"> Call a method </span><span class="hl-comment">--&gt;</span>
+&lt;<span class="hl-tag">button</span> @click="&#123;increment()&#125;"&gt;Add&lt;/<span class="hl-tag">button</span>&gt;
+
+<span class="hl-comment">&lt;!--</span><span class="hl-comment"> Access the event object </span><span class="hl-comment">--&gt;</span>
+&lt;<span class="hl-tag">input</span> @keydown="&#123;onKeydown(e)&#125;" /&gt;
+
+<span class="hl-comment">&lt;!--</span><span class="hl-comment"> Pass repeat-scope values and literals </span><span class="hl-comment">--&gt;</span>
+&lt;<span class="hl-tag">for</span> <span class="hl-attr">each</span>=<span class="hl-string">"</span><span class="hl-string">item in items</span><span class="hl-string">"</span>&gt;
+  &lt;<span class="hl-tag">button</span> @click="&#123;selectItem(item.id, 'details', <span class="hl-attr">e</span>)&#125;"&gt;
+    &#123;&#123;item.name&#125;&#125;
+  &lt;/<span class="hl-tag">button</span>&gt;
+&lt;/<span class="hl-tag">for</span>&gt;
+
+<span class="hl-comment">&lt;!--</span><span class="hl-comment"> Multiple events on one element </span><span class="hl-comment">--&gt;</span>
+&lt;<span class="hl-tag">div</span> @mouseenter="&#123;onHover()&#125;" @mouseleave="&#123;onLeave()&#125;"&gt;
+  Hover me
+&lt;/<span class="hl-tag">div</span>&gt;
+</code></pre></code-block><p>Components that use <code>@event</code> must have authored <code>.ts</code> or <code>.js</code> code that
+defines a <code>WebUIElement</code> for the tag. HTML-only components do not provide
+application event handlers.</p><p>Event handlers use method-call syntax only. Arguments can be:</p><ul><li><code>e</code> for the native DOM event</li><li>Dotted component or repeat-scope paths such as <code>item.id</code></li><li>String, number, boolean, and <code>null</code> literals</li></ul><p>General JavaScript expressions and nested function calls are not parsed in
+templates. Compute those values in the component class or pass a supported path.</p><p>Invalid handler syntax, such as a general expression like
+<code>@click="e.preventDefault()"</code> or a bare name like <code>@click="&#123;closeMenu&#125;"</code>, fails
+the build with an actionable
+error that names the offending component and element.</p><h3 id="dom-references">DOM References <a class="header-anchor" href="/webui/learn/interactivity/#dom-references" aria-label="Link to DOM References">#</a></h3><p>Use <code>w-ref</code> to get a direct reference to a DOM element:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">input</span> <span class="hl-attr">w-ref</span>=<span class="hl-string">"</span><span class="hl-string">&#123;inputEl&#125;</span><span class="hl-string">"</span> <span class="hl-attr">type</span>=<span class="hl-string">"</span><span class="hl-string">text</span><span class="hl-string">"</span> /&gt;
+&lt;<span class="hl-tag">button</span> @click="&#123;focusInput()&#125;"&gt;Focus&lt;/<span class="hl-tag">button</span>&gt;
+</code></pre></code-block><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>inputEl<span class="hl-keyword">!</span>: HTMLInputElement;
+
+focusInput(): <span class="hl-keyword">void</span> &#123;
+  this.inputEl.<span class="hl-attr">focus</span>();
+&#125;
+</code></pre></code-block><p><code>w-ref</code> must use braces to bind to a component property: <code>w-ref="&#123;inputEl&#125;"</code>
+(or the unquoted <code>w-ref=&#123;inputEl&#125;</code>), never <code>w-ref="inputEl"</code>. The build fails
+with an actionable error otherwise.</p><p>Read the component property, not a <code>[w-ref]</code> DOM attribute. <code>w-ref</code> is an
+authoring directive and is removed from delivered HTML.</p><p>Refs inside <code>&lt;if&gt;</code> or <code>&lt;for&gt;</code> bodies are cleared to <code>undefined</code> when their owning
+view is removed. Declare those refs as optional, such as
+<code>inputEl?: HTMLInputElement</code>, and use them only while the body is mounted.</p><p><code>w-ref</code> is scalar. Reusing a name inside <code>&lt;for&gt;</code> writes the same property, so
+the last wired occurrence wins; repeat keys and positions do not create an
+indexed ref collection. For lookup by item identity, author a stable <code>id</code> and
+use the owning document or shadow root's <code>getElementById()</code>, or move the ref
+into an item component.</p><h3 id="conditional-rendering">Conditional Rendering <a class="header-anchor" href="/webui/learn/interactivity/#conditional-rendering" aria-label="Link to Conditional Rendering">#</a></h3><p>Render content based on expressions:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">if</span> <span class="hl-attr">condition</span>=<span class="hl-string">"</span><span class="hl-string">count &gt; 0</span><span class="hl-string">"</span>&gt;
+  &lt;<span class="hl-tag">p</span>&gt;You have &#123;&#123;count&#125;&#125; items.&lt;/<span class="hl-tag">p</span>&gt;
+&lt;/<span class="hl-tag">if</span>&gt;
+
+&lt;<span class="hl-tag">if</span> <span class="hl-attr">condition</span>=<span class="hl-string">"</span><span class="hl-string">!isLoggedIn</span><span class="hl-string">"</span>&gt;
+  &lt;<span class="hl-tag">a</span> <span class="hl-attr">href</span>=<span class="hl-string">"</span><span class="hl-string">/login</span><span class="hl-string">"</span>&gt;Sign in&lt;/<span class="hl-tag">a</span>&gt;
+&lt;/<span class="hl-tag">if</span>&gt;
+</code></pre></code-block><h3 id="boolean-attributes">Boolean Attributes <a class="header-anchor" href="/webui/learn/interactivity/#boolean-attributes" aria-label="Link to Boolean Attributes">#</a></h3><p>Toggle HTML attributes with the <code>?</code> prefix:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">button</span> ?disabled="&#123;&#123;isLoading&#125;&#125;"&gt;Submit&lt;/<span class="hl-tag">button</span>&gt;
+&lt;<span class="hl-tag">input</span> ?checked="&#123;&#123;isSelected&#125;&#125;" <span class="hl-attr">type</span>=<span class="hl-string">"</span><span class="hl-string">checkbox</span><span class="hl-string">"</span> /&gt;
+&lt;<span class="hl-tag">details</span> ?open="&#123;&#123;isExpanded&#125;&#125;"&gt;...&lt;/<span class="hl-tag">details</span>&gt;
+</code></pre></code-block><h3 id="property-bindings">Property Bindings <a class="header-anchor" href="/webui/learn/interactivity/#property-bindings" aria-label="Link to Property Bindings">#</a></h3><p>Use the <code>:</code> prefix to pass rich values directly to child DOM properties:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">profile-card</span> <span class="hl-attr">:config</span>=<span class="hl-string">"</span><span class="hl-string">&#123;&#123;settings&#125;&#125;</span><span class="hl-string">"</span>&gt;&lt;/<span class="hl-tag">profile-card</span>&gt;
+</code></pre></code-block><p>For client-created component trees, WebUI applies initial property bindings before child <code>connectedCallback</code> methods run. This lets a child read a parent-provided property during setup. If the parent has not provided a value, the child can initialize a fallback in <code>connectedCallback</code>; later parent updates still flow through the live binding.</p><h3 id="list-rendering">List Rendering <a class="header-anchor" href="/webui/learn/interactivity/#list-rendering" aria-label="Link to List Rendering">#</a></h3><p>Iterate over arrays with <code>&lt;for&gt;</code>:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">ul</span>&gt;
+  &lt;<span class="hl-tag">for</span> <span class="hl-attr">each</span>=<span class="hl-string">"</span><span class="hl-string">item in items</span><span class="hl-string">"</span>&gt;
+    &lt;<span class="hl-tag">li</span>&gt;&#123;&#123;item.name&#125;&#125; - &#123;&#123;item.price&#125;&#125;&lt;/<span class="hl-tag">li</span>&gt;
+  &lt;/<span class="hl-tag">for</span>&gt;
+&lt;/<span class="hl-tag">ul</span>&gt;
+</code></pre></code-block><h2 id="event-handling-patterns">Event Handling Patterns <a class="header-anchor" href="/webui/learn/interactivity/#event-handling-patterns" aria-label="Link to Event Handling Patterns">#</a></h2><h3 id="direct-method-calls">Direct Method Calls <a class="header-anchor" href="/webui/learn/interactivity/#direct-method-calls" aria-label="Link to Direct Method Calls">#</a></h3><p>The simplest pattern - call a method when an event fires:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>@observable count <span class="hl-keyword">=</span> <span class="hl-property">0</span>;
+
+increment(): <span class="hl-keyword">void</span> &#123;
+  this.count += <span class="hl-property">1</span>;
+&#125;
+</code></pre></code-block><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">button</span> @click="&#123;increment()&#125;"&gt;+1&lt;/<span class="hl-tag">button</span>&gt;
+</code></pre></code-block><h3 id="using-the-event-object">Using the Event Object <a class="header-anchor" href="/webui/learn/interactivity/#using-the-event-object" aria-label="Link to Using the Event Object">#</a></h3><p>Access the native DOM event by passing <code>e</code>:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>onKeydown(e: KeyboardEvent): <span class="hl-keyword">void</span> &#123;
+  <span class="hl-attr">if</span> (e.key <span class="hl-keyword">=</span><span class="hl-keyword">==</span> <span class="hl-string">'</span><span class="hl-string">Enter</span><span class="hl-string">'</span>) &#123;
+    <span class="hl-number">this</span>.<span class="hl-property">submit</span>();
+  &#125;
+&#125;
+</code></pre></code-block><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">input</span> @keydown="&#123;onKeydown(e)&#125;" /&gt;
+</code></pre></code-block><h3 id="passing-values-from-repeats">Passing Values from Repeats <a class="header-anchor" href="/webui/learn/interactivity/#passing-values-from-repeats" aria-label="Link to Passing Values from Repeats">#</a></h3><p>Handlers inside a <code>&lt;for&gt;</code> block can receive the current item through a dotted
+path. The framework captures the active repeat scope during hydration and
+resolves the argument when the event fires:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>selectItem(id: string, e: MouseEvent): <span class="hl-keyword">void</span> &#123;
+  e.<span class="hl-attr">preventDefault</span>();
+  this.selectedId = id;
+&#125;
+</code></pre></code-block><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">for</span> <span class="hl-attr">each</span>=<span class="hl-string">"</span><span class="hl-string">item in items</span><span class="hl-string">"</span>&gt;
+  &lt;<span class="hl-tag">button</span> @click="&#123;selectItem(item.id, <span class="hl-attr">e</span>)&#125;"&gt;
+    &#123;&#123;item.title&#125;&#125;
+  &lt;/<span class="hl-tag">button</span>&gt;
+&lt;/<span class="hl-tag">for</span>&gt;
+</code></pre></code-block><h3 id="how-event-bindings-are-wired">How Event Bindings Are Wired <a class="header-anchor" href="/webui/learn/interactivity/#how-event-bindings-are-wired" aria-label="Link to How Event Bindings Are Wired">#</a></h3><p>Every <code>@event</code> attaches a direct listener to the element it is written on -
+bindings are never delegated through a global or per-block root listener.</p><p>To keep memory and dispatch cost low across large templates and repeated lists,
+WebUI optimizes direct listeners in four ways:</p><ul><li><strong>Shared <code>EventListenerObject</code> dispatch:</strong> each binding registers a small
+<code>EventListenerObject</code> record backed by one shared dispatch function rather
+than allocating a closure per <code>@event</code> binding. Common handler arities (up to
+four arguments) also dispatch without allocating a temporary arguments array.</li><li><strong>Exact-capacity listener tracking:</strong> each template block pre-sizes its
+listener array to the exact compiled binding count, avoiding over-allocated
+array growth across repeated rows.</li><li><strong>Deterministic teardown:</strong> when an <code>&lt;if&gt;</code> branch hides, a <code>&lt;for&gt;</code> row is
+removed, or the component disconnects, WebUI calls <code>removeEventListener</code> for
+every listener owned by that block and clears its array so removed DOM nodes
+are not retained.</li><li><strong>Direct target dispatch:</strong> firing an event runs only the listener on the
+bound element instead of fanning out through per-block listeners on a shared
+root, keeping native <code>event.currentTarget</code> without per-dispatch overrides.</li></ul><p>Direct listeners also preserve standard DOM semantics:</p><ul><li><strong>Non-bubbling events work.</strong> <code>@focus</code>, <code>@blur</code>, <code>@mouseenter</code>, <code>@load</code>,
+<code>@error</code>, <code>@toggle</code>, and non-bubbling custom events fire normally without an
+event-name denylist.</li><li><strong><code>stopPropagation()</code> behaves as written.</strong> An ancestor stopping an event as
+it bubbles cannot suppress a handler bound to the element the event started
+on.</li></ul><p>When you want even fewer startup or per-row listeners:</p><ul><li><strong>Single-listener root host events:</strong> on very long lists, bind events on a
+top-level Light DOM <code>&lt;template @click="&#123;...&#125;" @focus.capture="&#123;...&#125;"&gt;</code> (reading
+<code>e.target</code> directly) or on <code>&lt;template shadowrootmode="open"&gt;</code> (inspecting
+<code>e.composedPath()[0]</code>). Use <code>.capture</code> and <code>.passive</code> modifiers on any
+element or root <code>@event</code> binding when capture-phase interception or passive
+scroll/wheel listeners are needed. Because <code>.</code> is reserved for listener
+modifiers, name custom events with hyphens (<code>cart-updated</code>) or colons
+(<code>cart:updated</code>) rather than dots. Direct bindings remain simpler when a
+handler needs loop-item state or non-composed events across a shadow boundary.</li><li><strong>Deferred listener attachment:</strong> components using <code>w-hydrate="lazy"</code>,
+<code>w-render="lazy"</code>, or <code>w-hydrate="interaction"</code> do not attach event listeners
+until they activate, keeping offscreen or unused listener counts at zero
+during startup.</li></ul><h3 id="custom-events-and-parent-child-communication">Custom Events and Parent-Child Communication <a class="header-anchor" href="/webui/learn/interactivity/#custom-events-and-parent-child-communication" aria-label="Link to Custom Events and Parent-Child Communication">#</a></h3><p>Components communicate upward by emitting custom events with <code>this.$emit()</code>:</p><p><strong>Child component</strong> (<code>color-picker.ts</code>):</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">export</span> class ColorPicker extends WebUIElement &#123;
+  @observable selectedColor <span class="hl-keyword">=</span> <span class="hl-string">'</span><span class="hl-string">'</span>;
+
+  selectColor(color: string): <span class="hl-keyword">void</span> &#123;
+    this.selectedColor = color;
+    this.<span class="hl-attr">$</span><span class="hl-attr">emit</span>('color-change', &#123; color &#125;);
+  &#125;
+&#125;
+</code></pre></code-block><p><strong>Parent template</strong> catches the event:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">color-picker</span> @color-change="&#123;onColorChange(e)&#125;"&gt;&lt;/<span class="hl-tag">color-picker</span>&gt;
+&lt;<span class="hl-tag">p</span>&gt;Selected: &#123;&#123;currentColor&#125;&#125;&lt;/<span class="hl-tag">p</span>&gt;
+</code></pre></code-block><p><strong>Parent class</strong> handles the event:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>onColorChange(e: CustomEvent): <span class="hl-keyword">void</span> &#123;
+  this.currentColor = e.detail.color;
+&#125;
+</code></pre></code-block><p>The child emits data without depending on the parent's implementation.</p><h2 id="form-associated-components-and-elementinternals">Form-Associated Components and <code>ElementInternals</code> <a class="header-anchor" href="/webui/learn/interactivity/#form-associated-components-and-elementinternals" aria-label="Link to Form-Associated Components and ElementInternals">#</a></h2><p>When a component participates in native HTML <code>&lt;form&gt;</code> submission, reset,
+<code>&lt;fieldset disabled&gt;</code>, or constraint validation, extend the opt-in
+<code>WebUIFormElement</code> base class from <code>@microsoft/webui-framework/form.js</code>:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; attr &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; WebUIFormElement &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/form.js</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">export</span> class EmailField extends WebUIFormElement &#123;
+  @attr name <span class="hl-keyword">=</span> <span class="hl-string">'</span><span class="hl-string">'</span>;
+  @attr value <span class="hl-keyword">=</span> <span class="hl-string">'</span><span class="hl-string">'</span>;
+  @attr(&#123; mode: <span class="hl-string">'</span><span class="hl-string">boolean</span><span class="hl-string">'</span> &#125;) required <span class="hl-keyword">=</span> <span class="hl-property">false</span>;
+
+  inputEl<span class="hl-keyword">!</span>: HTMLInputElement;
+  private defaultValue <span class="hl-keyword">=</span> <span class="hl-string">'</span><span class="hl-string">'</span>;
+  private hydrated <span class="hl-keyword">=</span> <span class="hl-property">false</span>;
+  private pendingReset <span class="hl-keyword">=</span> <span class="hl-property">false</span>;
+
+  protected override hydratedCallback(): <span class="hl-keyword">void</span> &#123;
+    this.hydrated = true;
+    this.defaultValue = this.value;
+    this.<span class="hl-attr">$</span><span class="hl-attr">delegateNativeValidation</span>(this.inputEl);
+    <span class="hl-attr">if</span> (this.pendingReset) &#123;
+      <span class="hl-number">this</span>.pendingReset <span class="hl-keyword">=</span> <span class="hl-property">false</span>;
+      <span class="hl-number">this</span>.applyReset();
+      <span class="hl-keyword">return</span>;
+    &#125;
+    this.<span class="hl-attr">$</span><span class="hl-attr">setFormValue</span>(this.value);
+    this.<span class="hl-attr">syncValidity</span>();
+  &#125;
+
+  protected override $syncFormDisabled(disabled: boolean): <span class="hl-keyword">void</span> &#123;
+    this.inputEl.disabled = disabled;
+    this.<span class="hl-attr">$</span><span class="hl-attr">setFormValue</span>(this.value);
+  &#125;
+
+  onInput(e: Event): <span class="hl-keyword">void</span> &#123;
+    this.value = (e.target as HTMLInputElement).value;
+    this.<span class="hl-attr">$</span><span class="hl-attr">setState</span>('dirty', true);
+  &#125;
+
+  valueChanged(): <span class="hl-keyword">void</span> &#123;
+    <span class="hl-attr">if</span> (!this.hydrated) return;
+    <span class="hl-attr">if</span> (this.inputEl.value !<span class="hl-keyword">=</span><span class="hl-keyword">=</span> <span class="hl-number">this</span>.value) &#123;
+      <span class="hl-number">this</span>.inputEl.value <span class="hl-keyword">=</span> <span class="hl-number">this</span>.value;
+    &#125;
+    this.<span class="hl-attr">$</span><span class="hl-attr">setFormValue</span>(this.value);
+    this.<span class="hl-attr">syncValidity</span>();
+  &#125;
+
+  requiredChanged(): <span class="hl-keyword">void</span> &#123;
+    <span class="hl-attr">if</span> (!this.hydrated) return;
+    this.<span class="hl-attr">syncValidity</span>();
+  &#125;
+
+  formResetCallback(): <span class="hl-keyword">void</span> &#123;
+    <span class="hl-attr">if</span> (!this.hydrated) &#123;
+      <span class="hl-number">this</span>.pendingReset <span class="hl-keyword">=</span> <span class="hl-property">true</span>;
+      <span class="hl-keyword">return</span>;
+    &#125;
+    this.<span class="hl-attr">applyReset</span>();
+  &#125;
+
+  private applyReset(): <span class="hl-keyword">void</span> &#123;
+    this.value = this.defaultValue;
+    this.inputEl.value = this.defaultValue;
+    this.<span class="hl-attr">$</span><span class="hl-attr">setState</span>('dirty', false);
+    this.<span class="hl-attr">$</span><span class="hl-attr">setFormValue</span>(this.value);
+    this.<span class="hl-attr">syncValidity</span>();
+  &#125;
+
+  private syncValidity(): <span class="hl-keyword">void</span> &#123;
+    <span class="hl-attr">if</span> (this.required &amp;&amp; !this.value.trim()) &#123;
+      this.<span class="hl-attr">$</span><span class="hl-attr">setValidity</span>(&#123; valueMissing: true &#125;, 'Please enter an email.', this.inputEl);
+    &#125; <span class="hl-keyword">else</span> &#123;
+      <span class="hl-number">this</span>.$setValidity(&#123;&#125;);
+    &#125;
+  &#125;
+&#125;
+
+EmailField.define(<span class="hl-string">'</span><span class="hl-string">email-field</span><span class="hl-string">'</span>);
+</code></pre></code-block><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">&lt;!--</span><span class="hl-comment"> email-field.html </span><span class="hl-comment">--&gt;</span>
+&lt;<span class="hl-tag">input</span>
+  <span class="hl-attr">w-ref</span>=<span class="hl-string">"</span><span class="hl-string">&#123;inputEl&#125;</span><span class="hl-string">"</span>
+  <span class="hl-attr">type</span>=<span class="hl-string">"</span><span class="hl-string">email</span><span class="hl-string">"</span>
+  <span class="hl-attr">:value</span>=<span class="hl-string">"</span><span class="hl-string">&#123;&#123;value&#125;&#125;</span><span class="hl-string">"</span>
+  ?required="&#123;&#123;required&#125;&#125;"
+  ?disabled="&#123;&#123;isDisabled&#125;&#125;"
+  @input="&#123;onInput(e)&#125;"
+/&gt;
+</code></pre></code-block><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">/*</span><span class="hl-comment"> email-field.css </span><span class="hl-comment">*/</span>
+:host(:state(dirty)) <span class="hl-tag">input</span> &#123;
+  <span class="hl-property">border-color</span>: var(<span class="hl-property">--</span><span class="hl-property">accent</span>);
+&#125;
+</code></pre></code-block><p><code>@microsoft/webui-framework/form.js</code> is side-effect-free and separate from the
+default entry point, so applications that do not import it leave it out of
+their bundle. See <a href="/webui/build/hydration">Hydration</a> for how build-time state
+projection handles <code>WebUIFormElement</code> and <code>static formAssociated = true</code>.</p><h3 id="what-webuiformelement-provides">What <code>WebUIFormElement</code> provides <a class="header-anchor" href="/webui/learn/interactivity/#what-webuiformelement-provides" aria-label="Link to What WebUIFormElement provides">#</a></h3><ul><li><code>static formAssociated = true</code> and <code>protected readonly internals: ElementInternals</code>
+attached in the constructor.</li><li><code>@attr(&#123; mode: 'boolean' &#125;) disabled = false</code> merged cleanly with subclass
+<code>@attr</code> declarations, plus <code>isDisabled</code> (<code>this.disabled || formDisabled</code>).</li><li>Hydration-safe <code>formDisabledCallback(disabled)</code>: stores ancestor
+<code>&lt;fieldset disabled&gt;</code> state without mutating the authored <code>disabled</code> attribute
+and invokes <code>protected $syncFormDisabled(disabled)</code> only once hydrated and
+connected (so <code>w-ref</code> targets always exist, even under <code>w-hydrate="lazy"</code>).</li><li>Spec-compliant getters and methods: <code>form</code>, <code>labels</code> (zero-allocation direct
+return of <code>this.internals.labels</code>), <code>validity</code>, <code>validationMessage</code> (<code>""</code> when
+valid), <code>willValidate</code>, <code>checkValidity()</code>, <code>reportValidity()</code>, and
+<code>setCustomValidity(message)</code>.</li><li>Protected helpers:
+<ul><li><code>$setFormValue(value, state?)</code> - automatically submits <code>null</code> when <code>this.isDisabled</code>.</li><li><code>$setValidity(flags?, message?, anchor?)</code> - automatically clears validity
+when <code>this.isDisabled</code>, snapshots live <code>ValidityState</code> flags, preserves any
+active <code>setCustomValidity()</code> message across constraint updates, and omits
+detached/pre-hydration anchors so <code>NotFoundError</code> cannot be thrown.</li><li><code>$setState(name, active)</code> - toggles <code>CustomStateSet</code> entries on
+<code>this.internals.states</code> for CSS <code>:state(...)</code> matching without DOM attribute mutations.</li><li><code>$delegateNativeValidation(control)</code> and <code>$reportNativeValidity(control?)</code> -
+opt-in workaround for Chromium's silent validation-popup bug on shadow-wrapped
+<code>&lt;input&gt;</code>/<code>&lt;textarea&gt;</code>/<code>&lt;select&gt;</code> controls, with automatic listener and timer
+cleanup on disconnect and teardown.</li></ul></li></ul><h3 id="elementinternals-lifecycle-best-practices"><code>ElementInternals</code> lifecycle best practices <a class="header-anchor" href="/webui/learn/interactivity/#elementinternals-lifecycle-best-practices" aria-label="Link to ElementInternals lifecycle best practices">#</a></h3><p>Follow these rules whether extending <code>WebUIFormElement</code> or calling
+<code>this.attachInternals()</code> directly on <code>WebUIElement</code>:</p><ul><li><strong>Prefer semantic shadow elements for zero-JS SSR landmarks and controls.</strong>
+Native <code>&lt;button&gt;</code>, <code>&lt;input&gt;</code>, <code>&lt;nav&gt;</code>, and <code>&lt;label&gt;</code> elements expose full
+accessibility semantics from the first SSR paint before JavaScript loads.
+Reserve <code>internals.role</code> and <code>internals.aria*</code> for host-level custom controls
+where an inner semantic element cannot carry the role.</li><li><strong>Attach <code>internals</code> and set static <code>internals.role</code> in <code>constructor()</code>.</strong>
+Call <code>this.attachInternals()</code> once in field initialization or the constructor
+and configure static <code>internals.role</code> there - never mutate host DOM attributes
+in the constructor.</li><li><strong>Preserve pre-hydration FACE callbacks until <code>hydratedCallback()</code>.</strong><code>formDisabledCallback(disabled)</code>, <code>formResetCallback()</code>, and
+<code>formStateRestoreCallback(state, mode)</code> can fire during element upgrade or
+while <code>w-hydrate="lazy"</code> is deferred, before <code>w-ref</code> targets are wired or
+authored defaults are captured. Record or queue the callback without mutating
+the authored <code>disabled</code> attribute, overwriting defaults, or touching <code>w-ref</code>s,
+then apply it once hydrated (<code>$syncFormDisabled()</code> handles this automatically
+for disabled state).</li><li><strong>Split CSS state by SSR visibility: HTML attributes for SSR, <code>:state(...)</code> for runtime-only.</strong>
+Use HTML attributes (<code>?data-*</code>) and native <code>:disabled</code> for states that must
+render styled on the server's first paint. Use <code>internals.states</code>
+(<code>:state(dirty)</code>, <code>:state(dragging)</code>) via <code>$setState()</code> for internal
+runtime-only states so you avoid mutating host DOM attributes.</li></ul><h2 id="streaming-text-stream-textjs">Streaming Text (<code>stream-text.js</code>) <a class="header-anchor" href="/webui/learn/interactivity/#streaming-text-stream-textjs" aria-label="Link to Streaming Text (stream-text.js)">#</a></h2><p>For high-frequency text streaming (such as live token or log streams arriving at
+50-200+ chunks/sec), replacing an <code>@observable</code> string on every chunk copies the
+full accumulated prefix on each update and resets active user text selection.</p><p>Use the opt-in pure-ESM <code>@microsoft/webui-framework/stream-text.js</code> subpath
+(not included in <code>startRuntime()</code> unless imported) to coalesce incoming deltas
+into a single <code>CharacterData.prototype.appendData(delta)</code> write per animation
+frame:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; WebUIElement &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; createStreamText, type StreamText &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/stream-text.js</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">export</span> class LiveTranscript extends WebUIElement &#123;
+  outputEl<span class="hl-keyword">!</span>: HTMLParagraphElement;
+  private stream<span class="hl-keyword">?</span><span class="hl-keyword">:</span> StreamText;
+  private transcript <span class="hl-keyword">=</span> <span class="hl-string">'</span><span class="hl-string">'</span>;
+
+  private ensureStream(): StreamText &#123;
+    <span class="hl-keyword">const</span> stream <span class="hl-keyword">=</span> (<span class="hl-number">this</span>.stream <span class="hl-keyword">?</span><span class="hl-keyword">?</span><span class="hl-keyword">=</span> createStreamText(&#123;
+      <span class="hl-attr">onFlush</span>: (_delta, _totalLength) <span class="hl-keyword">=&gt;</span> &#123;
+        <span class="hl-comment">//</span><span class="hl-comment"> Optional post-commit hook (for example auto-scroll when pinned).
+</span>      &#125;,
+    &#125;));
+    <span class="hl-comment">//</span><span class="hl-comment"> Keep detached while disconnected so offline chunks stay buffered in `pending`;
+</span>    <span class="hl-comment">//</span><span class="hl-comment"> on connect/remount, restore saved text without discarding buffered chunks.
+</span>    <span class="hl-keyword">if</span> (<span class="hl-number">this</span>.isConnected <span class="hl-keyword">&amp;&amp;</span> <span class="hl-number">this</span>.outputEl <span class="hl-keyword">&amp;&amp;</span> stream.node<span class="hl-keyword">?</span>.parentNode <span class="hl-keyword">!==</span> <span class="hl-number">this</span>.outputEl) &#123;
+      <span class="hl-keyword">const</span> pending <span class="hl-keyword">=</span> stream.pending;
+      stream.attach(<span class="hl-number">this</span>.outputEl);
+      <span class="hl-keyword">if</span> (<span class="hl-number">this</span>.transcript <span class="hl-keyword">&amp;&amp;</span> stream.node) &#123;
+        stream.<span class="hl-property">reset</span>(<span class="hl-number">this</span>.transcript);
+        <span class="hl-keyword">if</span> (pending) stream.append(pending);
+      &#125;
+    &#125;
+    <span class="hl-keyword">return</span> stream;
+  &#125;
+
+  protected override hydratedCallback(): <span class="hl-keyword">void</span> &#123;
+    this.<span class="hl-attr">ensureStream</span>();
+  &#125;
+
+  override connectedCallback(): <span class="hl-keyword">void</span> &#123;
+    super.<span class="hl-attr">connectedCallback</span>();
+    <span class="hl-attr">if</span> (this.outputEl) this.<span class="hl-attr">ensureStream</span>();
+  &#125;
+
+  pushChunk(delta: string): <span class="hl-keyword">void</span> &#123;
+    this.<span class="hl-attr">ensureStream</span>().<span class="hl-attr">append</span>(delta);
+  &#125;
+
+  finishStream(): string &#123;
+    <span class="hl-keyword">const</span> stream <span class="hl-keyword">=</span> <span class="hl-number">this</span>.ensureStream();
+    <span class="hl-keyword">if</span> (stream.node) &#123;
+      <span class="hl-number">this</span>.transcript <span class="hl-keyword">=</span> stream.finalize();
+    &#125; <span class="hl-keyword">else</span> &#123;
+      <span class="hl-comment">//</span><span class="hl-comment"> Disconnected: merge buffered offline deltas into the saved prefix once and clear pending.
+</span>      <span class="hl-number">this</span>.transcript <span class="hl-keyword">+=</span> stream.finalize();
+      stream.dispose();
+    &#125;
+    <span class="hl-keyword">return</span> <span class="hl-number">this</span>.transcript;
+  &#125;
+
+  override disconnectedCallback(): <span class="hl-keyword">void</span> &#123;
+    <span class="hl-comment">//</span><span class="hl-comment"> Flush pending deltas before disposing so temporary disconnects never drop text;
+</span>    <span class="hl-comment">//</span><span class="hl-comment"> save the accumulated text if the host can structurally remount on reconnect.
+</span>    <span class="hl-attr">if</span> (this.stream) &#123;
+      <span class="hl-number">this</span>.transcript <span class="hl-keyword">=</span> <span class="hl-number">this</span>.stream.finalize();
+      <span class="hl-number">this</span>.stream.dispose();
+    &#125;
+    super.<span class="hl-attr">disconnectedCallback</span>();
+  &#125;
+&#125;
+
+LiveTranscript.define(<span class="hl-string">'</span><span class="hl-string">live-transcript</span><span class="hl-string">'</span>);
+</code></pre></code-block><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">&lt;!--</span><span class="hl-comment"> live-transcript.html </span><span class="hl-comment">--&gt;</span>
+<span class="hl-comment">&lt;!--</span><span class="hl-comment"> Keep the streaming target free of reactive text bindings so updates never overwrite streamed text. </span><span class="hl-comment">--&gt;</span>
+&lt;<span class="hl-tag">p</span> <span class="hl-attr">class</span>=<span class="hl-string">"</span><span class="hl-string">output</span><span class="hl-string">"</span> <span class="hl-attr">w-ref</span>=<span class="hl-string">"</span><span class="hl-string">&#123;outputEl&#125;</span><span class="hl-string">"</span>&gt;&lt;/<span class="hl-tag">p</span>&gt;
+</code></pre></code-block><ul><li><strong><code>attach(target)</code></strong> binds a <code>Text</code> node or container <code>Element</code>. When given an
+element whose <code>lastChild</code> is already a <code>Text</code> node (such as static SSR text),
+it adopts that node in place without creating extra DOM nodes. Avoid sharing
+the same target with a reactive <code>&#123;&#123;...&#125;&#125;</code> binding whose updates or remounts
+would overwrite committed streamed text.</li><li><strong><code>append(chunk)</code></strong> buffers deltas (even before <code>attach()</code>) and commits at
+most one <code>appendData()</code> per <code>requestAnimationFrame</code> (falling back to
+<code>queueMicrotask</code> when <code>requestAnimationFrame</code> is unavailable), preserving
+active <code>Selection</code> ranges inside already-streamed prefix text.</li><li><strong><code>flush()</code></strong>, <strong><code>reset(initialText?)</code></strong>, <strong><code>finalize()</code></strong>, and
+<strong><code>dispose()</code></strong> provide synchronous commit, tail-block handoff (for promoting
+completed blocks into <code>&lt;for&gt;</code>), final text retrieval, and cleanup.
+<code>dispose()</code> discards any buffered unflushed delta and removes the controller
+from the shared frame queue - call <code>flush()</code> or <code>finalize()</code> first when you
+want pending text committed before detaching.</li></ul><h2 id="loading-static-component-assets">Loading Static Component Assets <a class="header-anchor" href="/webui/learn/interactivity/#loading-static-component-assets" aria-label="Link to Loading Static Component Assets">#</a></h2><p>When you are not using <code>@microsoft/webui-delivery</code>, deferred UI can still be
+loaded from static files. Build the root components as assets:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>webui build ./src --out ./dist --plugin<span class="hl-keyword">=</span>webui \
+  --emit-component-assets settings-dialog,mail-thread \
+  --modules-out ./.webui
+</code></pre></code-block><p>WebUI writes stable intermediate ESM inputs into <code>.webui</code>: one module for each
+asset-owned component and a thin <code>&lt;tag&gt;.webui.js</code> root entry with static imports
+for its closure. Import the root from application code and let the application
+bundler decide final chunks, hashes, public paths, caching, and delivery.
+Entry-reachable dependencies remain in the normal application bundle and
+protocol. Asset-only fragments and component records do not remain in
+<code>protocol.bin</code>.</p><p>Static component assets and <code>&lt;route&gt;</code> cannot be used in the same build. Use
+<code>@microsoft/webui-delivery</code> for routed components, or use component assets for
+non-routed deferred UI.</p><p>During development, pass the same flag to <code>webui serve</code> so these roots are
+validated and served without a separate build step:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>webui serve ./src --state ./data/state.json --plugin<span class="hl-keyword">=</span>webui \
+  --emit-component-assets settings-dialog,mail-thread \
+  --modules-out ./.webui \
+  --metafile ./component-assets-meta.json --watch
+</code></pre></code-block><p>The dev server parses and validates each root on every build. HTML and
+theme-token errors in a lazily loaded component fail the build instead of being
+missed because the component is outside the initial SSR tree. The dev server
+refreshes the generated ESM inputs after each successful rebuild and also serves
+them over HTTP. Immutable dependencies remain on disk until consumers of older
+roots have finished. Stop readers before cleaning the generated directory; a
+fixed number of watch rebuilds is not a safe cleanup boundary. Unchanged inputs
+keep their modification times. A successful watch build atomically replaces <code>--metafile</code>; a
+failed build preserves the previous valid graph and generated files.</p><p>Load the component module before creating or revealing the component:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; WebUIElement, observable &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">const</span> <span class="hl-attr">loadSettings</span> <span class="hl-keyword">=</span> <span class="hl-keyword">async</span> () <span class="hl-keyword">=&gt;</span> &#123;
+  <span class="hl-keyword">const</span> [client] <span class="hl-keyword">=</span> await <span class="hl-property">Promise</span>.all([
+    import(<span class="hl-string">'</span><span class="hl-string">../../.webui/aot/components/settings-dialog.client.mjs</span><span class="hl-string">'</span>),
+    import(<span class="hl-string">'</span><span class="hl-string">../settings-dialog/settings-dialog.js</span><span class="hl-string">'</span>),
+  ]);
+  client.register();
+&#125;;
+
+<span class="hl-keyword">export</span> class AppShell extends WebUIElement &#123;
+  @observable loadError <span class="hl-keyword">=</span> <span class="hl-string">'</span><span class="hl-string">'</span>;
+  panelSlot<span class="hl-keyword">!</span>: HTMLDivElement;
+
+  preloadSettings(): <span class="hl-keyword">void</span> &#123;
+    void <span class="hl-attr">loadSettings</span>().<span class="hl-attr">catch</span>(() =&gt; &#123;&#125;);
+  &#125;
+
+  async openSettings(): <span class="hl-property">Promise</span><span class="hl-keyword">&lt;</span><span class="hl-keyword">void</span><span class="hl-keyword">&gt;</span> &#123;
+    try &#123;
+      const [, state] = await Promise.<span class="hl-attr">all</span>([
+        loadSettings(),
+        <span class="hl-attr">fetch</span>('/settings-dialog-data.json').<span class="hl-attr">then</span>(response <span class="hl-keyword">=</span><span class="hl-keyword">&gt;</span> &#123;
+          <span class="hl-attr">if</span> (!response.ok) throw new <span class="hl-attr">Error</span>(`Settings data: HTTP $&#123;response.status&#125;`);
+          return response.<span class="hl-attr">json</span>();
+        &#125;),
+      ]);
+      const dialog = document.<span class="hl-attr">createElement</span>('settings-dialog');
+      (dialog as HTMLElement &amp; &#123; <span class="hl-attr">setState</span>(value: unknown): <span class="hl-keyword">void</span> &#125;).setState(state);
+      <span class="hl-number">this</span>.panelSlot.replaceChildren(dialog);
+      <span class="hl-number">this</span>.loadError <span class="hl-keyword">=</span> <span class="hl-string">'</span><span class="hl-string">'</span>;
+    &#125; <span class="hl-keyword">catch</span> (error) &#123;
+      <span class="hl-attr">console</span>.<span class="hl-property">error</span>(<span class="hl-string">'</span><span class="hl-string">Settings loading failed:</span><span class="hl-string">'</span>, error);
+      <span class="hl-number">this</span>.loadError <span class="hl-keyword">=</span> <span class="hl-string">'</span><span class="hl-string">Settings could not load. Reload the page to try again.</span><span class="hl-string">'</span>;
+    &#125;
+  &#125;
+
+  reloadPage(): <span class="hl-keyword">void</span> &#123;
+    location.<span class="hl-attr">reload</span>();
+  &#125;
+&#125;
+</code></pre></code-block><p>Render that error in the shell's template with an explicit recovery action:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">if</span> <span class="hl-attr">condition</span>=<span class="hl-string">"</span><span class="hl-string">loadError</span><span class="hl-string">"</span>&gt;
+  &lt;<span class="hl-tag">p</span> <span class="hl-attr">role</span>=<span class="hl-string">"</span><span class="hl-string">alert</span><span class="hl-string">"</span>&gt;&#123;&#123;loadError&#125;&#125;&lt;/<span class="hl-tag">p</span>&gt;
+  &lt;<span class="hl-tag">button</span> @click="&#123;reloadPage()&#125;"&gt;Reload page&lt;/<span class="hl-tag">button</span>&gt;
+&lt;/<span class="hl-tag">if</span>&gt;
+</code></pre></code-block><p>Import stable generated root paths, not content-hashed stylesheet filenames.
+<code>preloadComponentAssetStyles(root)</code> prepares Shadow styles before the dynamic
+import; automatic style preloading requires HTML rendered through WebUI.
+<code>defineComponentAsset()</code> prepares the component and returns a reusable facade.
+Load the root and application data together when first-use latency matters.</p><p>Stylesheet failures are reported and do not leave the component permanently
+hidden, though it may render unstyled. A failed native module import can stay
+failed until the page reloads. Let your bundler handle chunk recovery, or show
+an explicit <strong>Reload page</strong> action when opening fails. Do not reload during
+speculative hover/focus preloading; keep real open failures visible and preserve
+their diagnostic details.</p><p>Do not put <code>&lt;settings-dialog&gt;</code> in an SSR-reachable <code>&lt;if&gt;</code> block for this pattern.
+If the server state ever makes that condition true, the component is part of the
+initial SSR graph instead of being loaded only from the static asset. Always
+load the normal application entry bundle first; component assets treat all
+entry-reachable templates as external prerequisites and fail clearly when one
+is missing.</p><h2 id="styling">Styling <a class="header-anchor" href="/webui/learn/interactivity/#styling" aria-label="Link to Styling">#</a></h2><p>Keep styles in the ordinary paired <code>.css</code> file. For an effective Light
+component, CSS is authored/global in the owning CSS tree: selectors are not
+rewritten or marker-scoped. For effective Shadow roots, the browser provides
+native style scoping.</p><h3 id="the-host-selector-shadow-dom-only">The <code>:host</code> Selector (Shadow DOM only) <a class="header-anchor" href="/webui/learn/interactivity/#the-host-selector-shadow-dom-only" aria-label="Link to The :host Selector (Shadow DOM only)">#</a></h3><p>Style an effective Shadow component's root element with <code>:host</code>:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>:host &#123;
+  <span class="hl-property">display</span>: block;
+  <span class="hl-property">padding</span>: <span class="hl-property">1</span><span class="hl-keyword">rem</span>;
+  <span class="hl-property">border</span>: <span class="hl-property">1</span><span class="hl-keyword">px</span> solid <span class="hl-number">#</span><span class="hl-number">e0e0e0</span>;
+&#125;
+</code></pre></code-block><p>In effective Light DOM, target the component tag directly instead:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-tag">my-card</span> &#123;
+  <span class="hl-property">display</span>: block;
+  <span class="hl-property">padding</span>: <span class="hl-property">1</span><span class="hl-keyword">rem</span>;
+&#125;
+</code></pre></code-block><h3 id="attribute-based-styling">Attribute-Based Styling <a class="header-anchor" href="/webui/learn/interactivity/#attribute-based-styling" aria-label="Link to Attribute-Based Styling">#</a></h3><p>In Shadow DOM, style component attributes with <code>:host([attr])</code>:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>:host([<span class="hl-attr">variant</span><span class="hl-keyword">=</span><span class="hl-string">"</span><span class="hl-string">primary</span><span class="hl-string">"</span>]) &#123;
+  <span class="hl-property">background</span>: <span class="hl-number">#</span><span class="hl-number">0078d4</span>;
+  <span class="hl-property">color</span>: white;
+&#125;
+
+:host([<span class="hl-attr">disabled</span>]) &#123;
+  <span class="hl-property">opacity</span>: <span class="hl-property">0</span><span class="hl-property">.5</span>;
+  <span class="hl-property">pointer-events</span>: none;
+&#125;
+</code></pre></code-block><p>The equivalent global Light selector is <code>my-card[variant="primary"]</code> or
+<code>my-card[disabled]</code>. <code>:host</code>, <code>:host-context</code>, and <code>::slotted</code> in effective
+Light CSS fail with <code>unsupported-light-css</code>; use ordinary selectors or opt the
+component into Shadow DOM.</p><h3 id="css-ownership-rules">CSS Ownership Rules <a class="header-anchor" href="/webui/learn/interactivity/#css-ownership-rules" aria-label="Link to CSS Ownership Rules">#</a></h3><ul><li>Light DOM uses authored/global selectors and normal inheritance/cascade</li><li>Light CSS can reach other Light DOM in the same Document or ShadowRoot</li><li>Use deliberate names, <code>@layer</code>, and custom properties for global composition</li><li>Shadow DOM provides a native style boundary</li><li>Shadow-only selectors in Light components fail the build</li><li>No CSS-in-JS - styles stay in <code>.css</code> files, separate from behavior</li><li>Use CSS custom properties (<code>--my-color</code>) to allow external theming</li></ul><h2 id="ssr-interactivity-lifecycle">SSR + Interactivity Lifecycle <a class="header-anchor" href="/webui/learn/interactivity/#ssr-interactivity-lifecycle" aria-label="Link to SSR + Interactivity Lifecycle">#</a></h2><p>The server provides initial content; browser behavior attaches afterward.</p><h3 id="1-server-renders-html">1. Server renders HTML <a class="header-anchor" href="/webui/learn/interactivity/#1-server-renders-html" aria-label="Link to 1. Server renders HTML">#</a></h3><p>The handler renders the component's template using JSON state data. No
+JavaScript runs. In a Light build, unwrapped content is emitted directly:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">my-counter</span>&gt;
+  &lt;<span class="hl-tag">button</span>&gt;Count: 0&lt;/<span class="hl-tag">button</span>&gt;
+&lt;/<span class="hl-tag">my-counter</span>&gt;
+</code></pre></code-block><p>The default build and authored Shadow islands emit Declarative Shadow DOM with
+styles installed inside the shadow root.</p><h3 id="2-browser-displays-content">2. Browser displays content <a class="header-anchor" href="/webui/learn/interactivity/#2-browser-displays-content" aria-label="Link to 2. Browser displays content">#</a></h3><p>The browser can display the HTML before component JavaScript loads. It still
+needs to download resources, parse the document, calculate styles, and paint.
+Check CSS delivery and loading states rather than assuming a flash-free render.</p><h3 id="3-javascript-loads-and-components-hydrate">3. JavaScript loads and components hydrate <a class="header-anchor" href="/webui/learn/interactivity/#3-javascript-loads-and-components-hydrate" aria-label="Link to 3. JavaScript loads and components hydrate">#</a></h3><p>The framework detects the existing Light or Shadow SSR DOM and upgrades
+elements in place:</p><ul><li>Bindings are wired to class properties</li><li>Event handlers are attached</li><li><code>@observable</code> properties become reactive</li><li>Existing host attributes take precedence over projected <code>@attr</code> state</li><li>The component is now interactive</li></ul><h3 id="4-user-interacts">4. User interacts <a class="header-anchor" href="/webui/learn/interactivity/#4-user-interacts" aria-label="Link to 4. User interacts">#</a></h3><p>Changes to <code>@observable</code> properties update their bindings without requiring a
+server round trip. Event handlers can still call your backend when needed.</p><h3 id="setting-observable-state-during-setup">Setting observable state during setup <a class="header-anchor" href="/webui/learn/interactivity/#setting-observable-state-during-setup" aria-label="Link to Setting observable state during setup">#</a></h3><p>The server owns the first paint, and the framework <strong>trusts</strong> the HTML it
+produced. Hydration wires bindings to the existing DOM instead of re-rendering
+it. A value you write <em>before hydration finishes</em>, in an <code>@observable</code> field
+initializer, the <code>constructor</code>, or before you call <code>super.connectedCallback()</code>,
+updates the property's backing field but cannot touch the DOM yet, so it is
+dropped. The property can then disagree with what is on screen.</p><p>Development builds warn when the framework detects a mismatch:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>[WebUI] Hydration mismatch on &lt;my-counter&gt;: "count" changed at or before
+super.connectedCallback() to a value that differs from the server-rendered DOM…
+</code></pre></code-block><p>Follow these rules to stay correct:</p><ul><li><strong>A value that must appear in the first render belongs in the SSR state.</strong> Provide it in the JSON state so the server renders it; the client then hydrates against a matching DOM.</li><li><strong>Assign post-hydration state from <code>hydratedCallback()</code></strong>, where
+<code>@observable</code> writes flow through live bindings on ordinary, streamed, and
+client-created components.</li></ul><p>On a normal buffered page or client-created mount,
+<code>super.connectedCallback()</code> hydrates synchronously. A progressive streaming host
+can connect while its checkpoint or generated parent span is incomplete, so the
+same call returns while hydration is still deferred. <code>hydratedCallback()</code> is the
+cross-mode lifecycle: WebUI invokes it synchronously exactly once after the
+first successful hydration or mount. Its once-latch is set before author code,
+so reconnecting the element or throwing from the callback does not retry it.</p><p>Buffered pages rely on loading authored component code with a parser-inserted,
+non-async ES module script or a classic <code>defer</code> script. If a classic script
+blocks parsing, place it after every SSR instance it may upgrade. An opt-in
+<a href="/webui/build/hydration#progressive-streaming-hydration">progressive streaming page</a>
+instead loads an early async module and gates each component until its complete
+streaming occurrence or generated span commits.</p><p>Descendants must not structurally mutate a containing WebUI component's SSR
+subtree before that component hydrates. Inserting, removing, or reordering nodes
+can shift compiled element indices before WebUI wires them.</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">export</span> class MyCounter extends WebUIElement &#123;
+  @observable count <span class="hl-keyword">=</span> <span class="hl-property">0</span>;
+
+  constructor() &#123;
+    <span class="hl-property">super</span>();
+    <span class="hl-comment">//</span><span class="hl-comment"> ✗ Wrong: this runs before hydration, so the write is dropped and warns.
+</span>    <span class="hl-comment">//</span><span class="hl-comment"> this.count = 3;
+</span>  &#125;
+
+  protected override hydratedCallback(): <span class="hl-keyword">void</span> &#123;
+    <span class="hl-comment">//</span><span class="hl-comment"> ✓ Correct: this hook runs after hydration in every mode.
+</span>    this.count = <span class="hl-property">3</span>;
+  &#125;
+&#125;
+</code></pre></code-block><p>If <code>count</code> should already read <code>3</code> in the server-rendered HTML, seed it in the SSR state instead of assigning it on the client at all.</p><p>For component-level islands that fetch data when mounted (outside a route's
+<code>static loader()</code> + <code>ssrFresh</code>), check the read-only <code>this.$hydratedFromSSR</code>
+property to avoid double-fetching right after initial SSR hydration:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">export</span> class LivePriceBadge extends WebUIElement &#123;
+  @observable price <span class="hl-keyword">=</span> <span class="hl-string">'</span><span class="hl-string">'</span>;
+
+  protected override hydratedCallback(): <span class="hl-keyword">void</span> &#123;
+    <span class="hl-comment">//</span><span class="hl-comment"> Server already rendered initial price on SSR; only fetch on client-created
+</span>    <span class="hl-comment">//</span><span class="hl-comment"> or soft-navigated mounts.
+</span>    <span class="hl-attr">if</span> (!this.$hydratedFromSSR) &#123;
+      <span class="hl-keyword">void</span> <span class="hl-number">this</span>.refreshPrice();
+    &#125;
+  &#125;
+&#125;
+</code></pre></code-block><p><code>$hydratedFromSSR</code> is <code>true</code> for eager, lazy-deferred (<code>w-hydrate="lazy"</code> /
+<code>w-render="lazy"</code>), and streamed (<code>&lt;boundary&gt;</code>) SSR instances (including
+immediately after <code>super.connectedCallback()</code> while deferred), <code>false</code> for
+client-created mounts (<code>document.createElement</code>, <code>&lt;if&gt;</code>/<code>&lt;for&gt;</code> client
+insertions, soft-navigation mounts), and sticky across disconnect/reconnect.</p><h4 id="development-warning">Development warning <a class="header-anchor" href="/webui/learn/interactivity/#development-warning" aria-label="Link to Development warning">#</a></h4><p>Define <code>__WEBUI_DEV__</code> as <code>false</code> in your production bundler to remove the
+development mismatch warning. For example, with esbuild:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; build &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">esbuild</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">await</span> build(&#123;
+  entryPoints: [<span class="hl-string">'</span><span class="hl-string">app.ts</span><span class="hl-string">'</span>],
+  outdir: <span class="hl-string">'</span><span class="hl-string">dist</span><span class="hl-string">'</span>,
+  bundle: <span class="hl-property">true</span>,
+  format: <span class="hl-string">'</span><span class="hl-string">esm</span><span class="hl-string">'</span>,
+  define: &#123; __WEBUI_DEV__: <span class="hl-string">'</span><span class="hl-string">false</span><span class="hl-string">'</span> &#125;,
+  minify: <span class="hl-property">true</span>,
+&#125;);
+</code></pre></code-block><h2 id="when-not-to-hydrate">When NOT to Hydrate <a class="header-anchor" href="/webui/learn/interactivity/#when-not-to-hydrate" aria-label="Link to When NOT to Hydrate">#</a></h2><p>Do not add an authored module merely to render data.</p><p><strong>Skip hydration for:</strong></p><ul><li><strong>Static content pages</strong> - about, docs, marketing, legal.</li><li><strong>Read-only data displays</strong> - lists, tables, cards with no user interaction. Server-rendered HTML is sufficient.</li><li><strong>Layout components</strong> - headers, footers, sidebars with only links. Standard <code>&lt;a&gt;</code> tags work without JS.</li></ul><p><strong>Hydrate when a component needs:</strong></p><ul><li>Event handlers (<code>@click</code>, <code>@keydown</code>, <code>@input</code>)</li><li>Reactive state updates (<code>@observable</code> properties that change)</li><li>User input handling (forms, search, filters)</li><li>Client-side data manipulation (sorting, filtering, pagination)</li></ul><p>Scriptless components can still activate for soft navigation or browser-applied
+state when the framework is loaded. Avoid an empty class; it is not required
+for either capability.</p></article><nav class="page-nav"><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;boundary">← Streaming boundaries</a><!--/wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;lazy">Lazy UI →</a><!--/wc--></nav><!--wc--><footer class="site-footer">
+            <!--w1-->WebUI is an open-source project from Microsoft Edge. <a href="https://opensource.org/licenses/MIT">MIT licensed</a>. Built with <a href="/webui/reference/webui-press/">WebUI Press</a>. <a href="https://github.com/microsoft/webui">Source</a> &middot; <a href="/webui/ai/">AI reference</a> &middot; <a href="https://github.com/microsoft/webui/issues/new/choose">Feedback</a><!--/w1-->
+          </footer><!--/wc--></main></div><!--/wc--><script type="application/json" id="webui-data">{"buildId":"sha256:1dd785e1c2c36cf30201efd1c628e0a58705459430ce9e970c1c7383487dff40","styleInventory":"7f","componentStyles":{"closures":{"code-block":["code-block"],"docs-appearance":["docs-appearance"],"docs-outline":["docs-outline"],"docs-search":["docs-search"],"docs-sidebar-navigation":["docs-sidebar-navigation"],"docs-site-navigation":["docs-site-navigation"],"docs-theme-toggle":["docs-theme-toggle"],"index.html":["docs-outline"]},"resources":{"code-block":{"href":"code-block.css","kind":"link"},"docs-appearance":{"href":"docs-appearance.css","kind":"link"},"docs-outline":{"href":"docs-outline.css","kind":"link"},"docs-search":{"href":"docs-search.css","kind":"link"},"docs-sidebar-navigation":{"href":"docs-sidebar-navigation.css","kind":"link"},"docs-site-navigation":{"href":"docs-site-navigation.css","kind":"link"},"docs-theme-toggle":{"href":"docs-theme-toggle.css","kind":"link"}},"strategy":"link","version":1},"css":["docs-site-navigation.css","docs-search.css","docs-sidebar-navigation.css","docs-appearance.css","docs-theme-toggle.css","docs-outline.css","code-block.css"],"state":{"label":"Copy","navigation":[{"text":"Docs","link":"/webui/start/","section":"start","fullLayout":false},{"text":"AI","link":"/webui/ai/","section":"ai","fullLayout":false},{"text":"Playground","link":"/webui/playground/","section":"playground","fullLayout":true},{"text":"GitHub","link":"https://github.com/microsoft/webui","section":"https://github.com/microsoft/webui","fullLayout":false}]},"staticHosts":["docs-sidebar-navigation"]}</script>
+
+<script type="module" src="/webui/index.js?v=f10ad4c3136f80d5"></script>
+<script type="module" src="/webui/assets/page-3.js?v=2af67f8812d77a87"></script></body></html>

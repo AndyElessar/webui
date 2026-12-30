@@ -1,0 +1,526 @@
+<!DOCTYPE html><html lang="en" data-press-theme="default" data-theme-mode="system"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="color-scheme" content="light dark"/><base href="&#x2F;webui&#x2F;"/><meta name="base" content="&#x2F;webui&#x2F;"/><title>Hydration | WebUI Framework</title><meta name="description" content="Connect browser behavior to server HTML, choose deferred or streaming activation, and configure state projection and Trusted Types."/><meta property="og:title" content="Hydration | WebUI Framework"/><meta property="og:description" content="Connect browser behavior to server HTML, choose deferred or streaming activation, and configure state projection and Trusted Types."/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><!--wc--><link rel="canonical" href="https:&#x2F;&#x2F;microsoft.github.io&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;"/><meta property="og:url" content="https:&#x2F;&#x2F;microsoft.github.io&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;"/><!--/wc--><link rel="icon" href="&#x2F;webui&#x2F;logo.svg"/><style>:root{}@media(prefers-color-scheme:dark){:root{}}@media not (forced-colors:active){:root[data-theme=light]{color-scheme:light;}:root[data-theme=dark]{color-scheme:dark;}}</style>
+  <!--w0--><script type="application/json" id="webui-press-appearance">{"themes":[{"id":"default","label":"Default"}],"defaultTheme":"default","defaultMode":"system","storage":{"theme":"webui-press:/webui/:theme","mode":"webui-press:/webui/:mode"}}</script>
+<script src="/webui/appearance-init-1ce29bdeae8f5765.js"></script>
+  <link rel="stylesheet" href="/webui/docs.css">
+  <link rel="stylesheet" href="/webui/appearance.css">
+  <link rel="stylesheet" href="/webui/theme.css">
+  <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "w8ppn3zr79");</script><!--/w0-->
+  <script>
+    /* Restore independent scroll containers before native snapshots when
+       the shell is parsed. Otherwise skip the animation and restore on
+       DOMContentLoaded without blocking first paint. */
+    (function () {
+      var SIDEBAR_KEY = 'webui-press:sidebar-scroll';
+      var MAIN_KEY_PREFIX = 'webui-press:main-scroll:';
+      function sidebar() { return document.querySelector('.sidebar'); }
+      function main() { return document.querySelector('.main-content'); }
+      function mainKey() { return MAIN_KEY_PREFIX + location.pathname + location.search; }
+      function save() {
+        var s = sidebar();
+        if (s) sessionStorage.setItem(SIDEBAR_KEY, s.scrollTop);
+        var m = main();
+        if (m) sessionStorage.setItem(mainKey(), m.scrollTop);
+      }
+      function restore(event) {
+        var skip = document.querySelector('.skip-link');
+        if (skip) skip.href = location.pathname + location.search + '#main-content';
+        var m = main();
+        var transition = event && event.viewTransition;
+        if (transition && !m) {
+          // Only consume the rejection caused by our cancellation.
+          transition.ready.catch(function (error) {
+            if (!(error instanceof DOMException && error.name === 'AbortError')) throw error;
+          });
+          transition.skipTransition();
+        }
+        var s = sidebar();
+        var v = sessionStorage.getItem(SIDEBAR_KEY);
+        if (s && v !== null) s.scrollTop = +v;
+        if (!m) return;
+        if (!location.hash) {
+          var mv = sessionStorage.getItem(mainKey());
+          if (mv !== null) m.scrollTop = +mv;
+        }
+        if (document.activeElement === document.body) {
+          m.focus({ preventScroll: true });
+        }
+      }
+      window.addEventListener('pageswap', save);
+      window.addEventListener('pagehide', save);
+      if ('onpagereveal' in window) {
+        window.addEventListener('pagereveal', restore);
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', restore, { once: true });
+      } else {
+        restore();
+      }
+    })();
+  </script><link rel="stylesheet" href="docs-outline.css" data-webui-resource="docs-outline" data-webui-strategy="link"><link rel="preload" as="style" href="docs-site-navigation.css"><link rel="preload" as="style" href="docs-search.css"><link rel="preload" as="style" href="docs-sidebar-navigation.css"><link rel="preload" as="style" href="docs-appearance.css"><link rel="preload" as="style" href="docs-theme-toggle.css"><link rel="preload" as="style" href="code-block.css"><link rel="modulepreload" href="/webui/assets/docs-theme-toggle-B2jBwS-2.js"><link rel="modulepreload" href="/webui/assets/docs-outline-DkBU0v7j.js"><link rel="modulepreload" href="/webui/assets/code-block-XAuiXOet.js"></head><body data-layout="doc"><a class="skip-link" href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#main-content">Skip to content</a><header class="nav-bar"><a href="&#x2F;webui&#x2F;" class="logo" aria-label="WebUI Framework home"><img src="&#x2F;webui&#x2F;logo.svg" alt="" width="32" height="32"/><span>WebUI Framework</span></a><!--wc--><docs-site-navigation section="start"><template shadowrootmode="open"><link rel="stylesheet" href="docs-site-navigation.css" data-webui-resource="docs-site-navigation" data-webui-strategy="link"><nav class="nav-links" aria-label="Primary navigation"><!--wr--><!--wi--><a href="&#x2F;webui&#x2F;start&#x2F;" class="nav-link" active>Docs</a><!--wi--><a href="&#x2F;webui&#x2F;ai&#x2F;" class="nav-link">AI</a><!--wi--><a href="&#x2F;webui&#x2F;playground&#x2F;" class="nav-link">Playground</a><!--wi--><a href="https:&#x2F;&#x2F;github.com&#x2F;microsoft&#x2F;webui" class="nav-link">GitHub</a><!--/wr--><slot name="before-actions"></slot><docs-search><template shadowrootmode="open"><link rel="stylesheet" href="docs-search.css" data-webui-resource="docs-search" data-webui-strategy="link"><button class="trigger" aria-label="Search" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><span class="label">Search</span> <kbd>Ctrl/⌘ K</kbd></button><dialog aria-label="Search documentation"><div class="box"><div class="input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="docs-search-input" name="q" type="text" aria-label="Search documentation" placeholder="Search documentation..." autocomplete="off"/></div><div class="results"><!--wc--><!--/wc--><!--wc--><!--/wc--></div><div class="hint">↑↓ Navigate · Enter Select · Esc Close</div></div></dialog></template></docs-search><!--wc--><slot name="appearance"></slot><!--/wc--><slot name="after-actions"></slot><button class="mobile-menu-btn" type="button" aria-label="Open navigation" aria-controls="mobile-navigation" aria-expanded="false"><span aria-hidden="true">☰</span></button></nav><dialog class="mobile-navigation" id="mobile-navigation" aria-labelledby="mobile-navigation-title"><div class="mobile-navigation-panel"><div class="mobile-navigation-header"><strong id="mobile-navigation-title">Browse WebUI</strong><button class="mobile-navigation-close" type="button" aria-label="Close navigation"><span aria-hidden="true">×</span></button></div><nav class="mobile-primary-nav" aria-label="Primary navigation"><!--wr--><!--wi--><a href="&#x2F;webui&#x2F;start&#x2F;" active>Docs</a><!--wi--><a href="&#x2F;webui&#x2F;ai&#x2F;">AI</a><!--wi--><a href="&#x2F;webui&#x2F;playground&#x2F;">Playground</a><!--wi--><a href="https:&#x2F;&#x2F;github.com&#x2F;microsoft&#x2F;webui">GitHub</a><!--/wr--></nav><!--wc--><!--/wc--><!--wc--><div class="mobile-section-nav"><docs-sidebar-navigation variant="mobile"><template shadowrootmode="open"><link rel="stylesheet" href="docs-sidebar-navigation.css" data-webui-resource="docs-sidebar-navigation" data-webui-strategy="link"><nav class="sidebar-navigation" aria-label="Documentation sections"><!--wr--><!--wi--><div class="sidebar-group"><div class="sidebar-title">Start</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start" class="sidebar-link">What is WebUI?</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;installation" class="sidebar-link">Installation</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;first-page" class="sidebar-link">Your first page</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;first-component" class="sidebar-link">Add a component</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;add-interactivity" class="sidebar-link">Add interaction</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;todo-app" class="sidebar-link">Build a Todo app</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Learn</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;components" class="sidebar-link">Components</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><details class="sidebar-branch"><summary class="sidebar-summary"><span>Template syntax</span></summary><ul class="sidebar-children"><!--wc--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives" class="sidebar-link">Overview</a><!--/wc--></li><!--/wc--><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;signals" class="sidebar-link">Text bindings</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;if" class="sidebar-link">Conditions</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;for" class="sidebar-link">Lists and keys</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;virtual" class="sidebar-link">Virtualized lists and grids</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;attributes" class="sidebar-link">Attributes</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;lazy" class="sidebar-link">Lazy policies</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;route" class="sidebar-link">Routes</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;boundary" class="sidebar-link">Streaming boundaries</a><!--/wc--></li><!--/wr--></ul></details><!--/wc--><!--wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity" class="sidebar-link">Interactivity</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;lazy" class="sidebar-link">Lazy UI</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;state-management" class="sidebar-link">State and data</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;css-tokens" class="sidebar-link">CSS and themes</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;how-it-works" class="sidebar-link">How rendering works</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;react-comparison" class="sidebar-link">Coming from React</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;why" class="sidebar-link">Why WebUI?</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Build</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;routing" class="sidebar-link">Routing</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;hydration" class="sidebar-link sidebar-link-active">Hydration</a><!--/wc--><!--wc--><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;performance" class="sidebar-link">Performance guide</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><details class="sidebar-branch"><summary class="sidebar-summary"><span>Backend integrations</span></summary><ul class="sidebar-children"><!--wc--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations" class="sidebar-link">Overview</a><!--/wc--></li><!--/wc--><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;rust" class="sidebar-link">Rust</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node" class="sidebar-link">Node &#x2F; Bun</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;go" class="sidebar-link">Go</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;dotnet" class="sidebar-link">.NET</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;dart" class="sidebar-link">Dart</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;ffi" class="sidebar-link">C &#x2F; FFI</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;wasm" class="sidebar-link">WebAssembly</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;electron" class="sidebar-link">Electron</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;tauri" class="sidebar-link">Tauri</a><!--/wc--></li><!--/wr--></ul></details><!--/wc--><!--wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;serverless-architecture" class="sidebar-link">Service-worker rendering</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Reference</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;examples" class="sidebar-link">Examples</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;benchmarks" class="sidebar-link">Benchmarks</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;cli" class="sidebar-link">CLI</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;best-practices" class="sidebar-link">Best practices</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;plugins" class="sidebar-link">Plugins</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;webui-press" class="sidebar-link">WebUI Press</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;ai" class="sidebar-link">AI authoring reference</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--/wr--></nav></template></docs-sidebar-navigation></div><!--/wc--></div></dialog></template><div slot="appearance"><docs-appearance><template shadowrootmode="open"><link rel="stylesheet" href="docs-appearance.css" data-webui-resource="docs-appearance" data-webui-strategy="link"><button class="trigger" type="button" aria-label="Appearance" title="Appearance" popovertarget="appearance-panel" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.3a2.1 2.1 0 0 0 1.5-3.6 1.6 1.6 0 0 1 1.1-2.7h1.4A3.7 3.7 0 0 0 21 11c0-4.4-4-8-9-8Z"></path><circle cx="7.5" cy="10" r=".8"></circle><circle cx="10.5" cy="6.8" r=".8"></circle><circle cx="15" cy="7.3" r=".8"></circle><circle cx="6.8" cy="14.5" r=".8"></circle></svg></button><div id="appearance-panel" class="panel" role="group" aria-label="Appearance settings" popover><h2>Appearance</h2><slot></slot></div></template><docs-theme-toggle><template shadowrootmode="open"><link rel="stylesheet" href="docs-theme-toggle.css" data-webui-resource="docs-theme-toggle" data-webui-strategy="link"><div role="group" aria-label="Color mode" class="control"><span class="label">Color mode</span><div class="modes"><button type="button" aria-label="System" title="Follow your device's color mode" aria-pressed="true" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8m-4-4v4"></path></svg><span>System</span></button><button type="button" aria-label="Light" title="Use light mode" aria-pressed="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><span>Light</span></button><button type="button" aria-label="Dark" title="Use dark mode" aria-pressed="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.3A8.5 8.5 0 0 1 10.7 3.5a8.5 8.5 0 1 0 9.8 9.8Z"></path></svg><span>Dark</span></button></div></div><!--wc--><!--/wc--></template></docs-theme-toggle></docs-appearance></div></docs-site-navigation><!--/wc--><!--wc--><!--/wc--></header><!--wc--><!--/wc--><!--wc--><div class="layout"><aside class="sidebar" aria-label="Documentation sections"><docs-sidebar-navigation><template shadowrootmode="open"><link rel="stylesheet" href="docs-sidebar-navigation.css" data-webui-resource="docs-sidebar-navigation" data-webui-strategy="link"><nav class="sidebar-navigation" aria-label="Documentation sections"><!--wr--><!--wi--><div class="sidebar-group"><div class="sidebar-title">Start</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start" class="sidebar-link">What is WebUI?</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;installation" class="sidebar-link">Installation</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;first-page" class="sidebar-link">Your first page</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;first-component" class="sidebar-link">Add a component</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;add-interactivity" class="sidebar-link">Add interaction</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;todo-app" class="sidebar-link">Build a Todo app</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Learn</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;components" class="sidebar-link">Components</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><details class="sidebar-branch"><summary class="sidebar-summary"><span>Template syntax</span></summary><ul class="sidebar-children"><!--wc--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives" class="sidebar-link">Overview</a><!--/wc--></li><!--/wc--><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;signals" class="sidebar-link">Text bindings</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;if" class="sidebar-link">Conditions</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;for" class="sidebar-link">Lists and keys</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;virtual" class="sidebar-link">Virtualized lists and grids</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;attributes" class="sidebar-link">Attributes</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;lazy" class="sidebar-link">Lazy policies</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;route" class="sidebar-link">Routes</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;boundary" class="sidebar-link">Streaming boundaries</a><!--/wc--></li><!--/wr--></ul></details><!--/wc--><!--wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity" class="sidebar-link">Interactivity</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;lazy" class="sidebar-link">Lazy UI</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;state-management" class="sidebar-link">State and data</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;css-tokens" class="sidebar-link">CSS and themes</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;how-it-works" class="sidebar-link">How rendering works</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;react-comparison" class="sidebar-link">Coming from React</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;why" class="sidebar-link">Why WebUI?</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Build</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;routing" class="sidebar-link">Routing</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;hydration" class="sidebar-link sidebar-link-active">Hydration</a><!--/wc--><!--wc--><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;performance" class="sidebar-link">Performance guide</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><details class="sidebar-branch"><summary class="sidebar-summary"><span>Backend integrations</span></summary><ul class="sidebar-children"><!--wc--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations" class="sidebar-link">Overview</a><!--/wc--></li><!--/wc--><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;rust" class="sidebar-link">Rust</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node" class="sidebar-link">Node &#x2F; Bun</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;go" class="sidebar-link">Go</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;dotnet" class="sidebar-link">.NET</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;dart" class="sidebar-link">Dart</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;ffi" class="sidebar-link">C &#x2F; FFI</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;wasm" class="sidebar-link">WebAssembly</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;electron" class="sidebar-link">Electron</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;tauri" class="sidebar-link">Tauri</a><!--/wc--></li><!--/wr--></ul></details><!--/wc--><!--wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;serverless-architecture" class="sidebar-link">Service-worker rendering</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Reference</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;examples" class="sidebar-link">Examples</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;benchmarks" class="sidebar-link">Benchmarks</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;cli" class="sidebar-link">CLI</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;best-practices" class="sidebar-link">Best practices</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;plugins" class="sidebar-link">Plugins</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;webui-press" class="sidebar-link">WebUI Press</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;ai" class="sidebar-link">AI authoring reference</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--/wr--></nav></template></docs-sidebar-navigation></aside><main class="main-content" id="main-content" tabindex="-1"><!--wc--><div class="mobile-page-context" aria-label="Current location"><span>Build</span><span aria-hidden="true">/</span><strong>Hydration</strong></div><!--/wc--><docs-outline path="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;"><aside class="toc-rail"><nav class="outline-desktop" aria-label="On this page"><h2>On this page</h2><ol><!--wr--><!--wi--><!--wc--><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#html-only-components">HTML-Only Components</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#authored-components">Authored Components</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#starting-the-runtime">Starting the Runtime</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#deferred-hydration-lifecycle">Deferred Hydration Lifecycle</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#interaction-triggered-application-hydration">Interaction-Triggered Application Hydration</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#pre-hydration-form-edits-and-caret-selection">Pre-hydration form edits and caret selection</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#images-in-deferred-components">Images in deferred components</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#progressive-streaming-hydration">Progressive Streaming Hydration</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#out-of-order-streaming-and-browser-support">Out-of-order streaming and browser support</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#separate-coordinator-and-application-assets">Separate coordinator and application assets</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#timing-and-lifecycle">Timing and lifecycle</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#measuring-commits-in-production">Measuring commits in production</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#hydrating-across-several-tasks">Hydrating across several tasks</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#csp-and-delivery">CSP and delivery</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#updates">Updates</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#trusted-types">Trusted Types</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#build-time-state-projection">Build-Time State Projection</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#state-sent-to-the-browser">State Sent to the Browser</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#routing">Routing</a></li><!--/wc--><!--/wr--></ol></nav><details class="outline-mobile"><summary>On this page</summary><nav aria-label="On this page"><ol><!--wr--><!--wi--><!--wc--><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#html-only-components">HTML-Only Components</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#authored-components">Authored Components</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#starting-the-runtime">Starting the Runtime</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#deferred-hydration-lifecycle">Deferred Hydration Lifecycle</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#interaction-triggered-application-hydration">Interaction-Triggered Application Hydration</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#pre-hydration-form-edits-and-caret-selection">Pre-hydration form edits and caret selection</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#images-in-deferred-components">Images in deferred components</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#progressive-streaming-hydration">Progressive Streaming Hydration</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#out-of-order-streaming-and-browser-support">Out-of-order streaming and browser support</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#separate-coordinator-and-application-assets">Separate coordinator and application assets</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#timing-and-lifecycle">Timing and lifecycle</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#measuring-commits-in-production">Measuring commits in production</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#hydrating-across-several-tasks">Hydrating across several tasks</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#csp-and-delivery">CSP and delivery</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#updates">Updates</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#trusted-types">Trusted Types</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#build-time-state-projection">Build-Time State Projection</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#state-sent-to-the-browser">State Sent to the Browser</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;hydration&#x2F;#routing">Routing</a></li><!--/wc--><!--/wr--></ol></nav></details></aside></docs-outline><article class="doc-content"><h1 id="hydration">Hydration <a class="header-anchor" href="/webui/build/hydration/#hydration" aria-label="Link to Hydration">#</a></h1><p>Hydration attaches browser bindings and listeners to existing server-rendered
+HTML. Import your authored component modules from a browser entry to register
+them; static SSR does not require the framework.</p><table><thead><tr><th>Component files</th><th>Browser behavior</th></tr></thead><tbody><tr><td><code>user-card.html</code> + <code>user-card.ts</code> or <code>user-card.js</code></td><td>The authored class owns events, lifecycle, reactive state, and imperative APIs</td></tr><tr><td><code>user-card.html</code> only</td><td>The server-rendered HTML stays inactive unless later navigation or state changes require browser rendering</td></tr></tbody></table><p>Use <a href="/webui/learn/interactivity">Interactivity</a> to write a component class.
+This page covers when its behavior becomes ready and which state reaches it.</p><p>Build and deploy <code>protocol.bin</code> and the browser bundle with matching WebUI
+versions. Rebuild both after upgrading.</p><p>Text bindings retain their surrounding authored whitespace on the server and
+during browser updates. Values are not trimmed; ordinary HTML whitespace
+collapsing and CSS such as <code>white-space: pre-wrap</code> determine their appearance.
+Native HTML rules still apply, including ignoring the first newline immediately
+after an opening <code>&lt;pre&gt;</code> or <code>&lt;textarea&gt;</code> tag.</p><p>Formatting-only ASCII whitespace containing a line break between elements or
+directives is omitted from both server HTML and browser-rendered blocks, while
+inline spaces, tabs, and non-ASCII spaces (such as <code>&amp;nbsp;</code> or literal U+00A0)
+are preserved. Inside <code>&lt;pre&gt;</code>, <code>&lt;textarea&gt;</code>, <code>&lt;listing&gt;</code>, <code>&lt;script&gt;</code>,
+<code>&lt;style&gt;</code>, inert <code>&lt;template&gt;</code> (without <code>shadowrootmode</code>), <code>&lt;xmp&gt;</code>, and
+<code>&lt;plaintext&gt;</code> — and their descendants, including <code>&lt;if&gt;</code> and <code>&lt;for&gt;</code> blocks —
+all authored formatting whitespace is preserved identically on the server and
+in the browser.</p><p>Use <code>&lt;noscript&gt;</code> for ordinary no-JavaScript fallback HTML, including form
+controls. Server HTML preserves the fallback markup for documents with
+scripting disabled, while compiled client templates strip <code>&lt;noscript&gt;</code> bodies
+to empty <code>&lt;noscript&gt;&lt;/noscript&gt;</code> placeholders so client-created components do
+not ship dead fallback bytes or parse fallback controls, bindings, or event
+handlers.</p><h2 id="html-only-components">HTML-Only Components <a class="header-anchor" href="/webui/build/hydration/#html-only-components" aria-label="Link to HTML-Only Components">#</a></h2><p>HTML-only components can use bindings, attributes, <code>&lt;if&gt;</code>, and <code>&lt;for&gt;</code>. Their
+initial server-rendered DOM needs no hydration work or browser state.</p><p>When the framework is loaded, it can later activate the compiled template for
+soft navigation or a browser-applied state update. Client-created instances
+mount immediately. Existing repeated content remains in place until its
+collection is explicitly supplied; supplying an empty array removes it.</p><p>An app that remains static after SSR does not need the framework. An app that
+wants HTML-only soft navigation or browser-applied template updates calls
+<code>startRuntime(&#123; staticHosts &#125;)</code> (plus any matching <code>styles</code> installer) in its
+browser entry; see <a href="/webui/build/hydration/#starting-the-runtime">Starting the Runtime</a>.</p><h2 id="authored-components">Authored Components <a class="header-anchor" href="/webui/build/hydration/#authored-components" aria-label="Link to Authored Components">#</a></h2><p>Add a sibling module only when the component owns browser behavior:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; WebUIElement &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">export</span> class UserCard extends WebUIElement &#123;
+  <span class="hl-comment">//</span><span class="hl-comment"> Events, lifecycle, decorators, or imperative APIs belong here.
+</span>&#125;
+
+UserCard.define(<span class="hl-string">'</span><span class="hl-string">user-card</span><span class="hl-string">'</span>);
+</code></pre></code-block><p>Exact initial state projection includes <code>@observable</code> and <code>@attr</code> fields,
+and the template state needed by event arguments. For example, an argument
+<code>project.id</code> inside a repeat carries the ID and fields the client needs to keep
+that repeat working, not every field in each project. Passing <code>project</code>
+instead passes the whole item. Authored <code>@observable</code> and <code>@attr</code> values stay
+whole. Ordinary display-only roots already exist in the rendered HTML and do
+not enter initial state just because a component has interactivity.
+Moving the same hydrated component within one JavaScript turn preserves those
+rendered values and applies any pending reactive changes.</p><p>An authored component with no decorators or state-valued event arguments can
+therefore wire its behavior without adding any startup state.</p><p>For a normal buffered page, load authored component definitions with a
+parser-inserted, non-async ES module script or a classic <code>defer</code> script. If a
+classic script blocks parsing, place it after every SSR instance it may upgrade.
+This guarantees that each component subtree exists before upgrade. WebUI then
+hydrates synchronously inside <code>super.connectedCallback()</code>; when it returns,
+bindings, events, and <code>w-ref</code> references are ready. Progressive streaming pages
+use the early async module contract described below instead.</p><p>Until a containing WebUI component hydrates, descendants must not insert,
+remove, or reorder its server-rendered nodes.</p><p>Components using <code>@event</code> must be authored because the compiler needs a real
+handler implementation. Do not add an empty class merely to make template
+bindings or routing work.</p><h2 id="starting-the-runtime">Starting the Runtime <a class="header-anchor" href="/webui/build/hydration/#starting-the-runtime" aria-label="Link to Starting the Runtime">#</a></h2><p><code>@microsoft/webui-framework</code> is side-effect-free at the package root. Import
+your authored component modules and the compiler-generated <code>registerAotClient</code>
+from <code>aot/entry.client.mjs</code>, then call <code>startRuntime(options?)</code> from
+<code>@microsoft/webui-framework/runtime.js</code> with only the capabilities your
+application needs so standard ES module bundlers tree-shake unused subsystems:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">//</span><span class="hl-comment"> Minimal tree-shaken entry for Shadow + Light `--css link`
+</span><span class="hl-keyword">import</span> &#123; startRuntime &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/runtime.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; registerAotClient &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">./aot/entry.client.mjs</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; linkStyles &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/styles/link.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> <span class="hl-string">'</span><span class="hl-string">./user-card.js</span><span class="hl-string">'</span>;
+
+startRuntime(&#123; client: registerAotClient, styles: linkStyles &#125;);
+</code></pre></code-block><p>Choose or omit each option to tree-shake unused subsystems:</p><ul><li><code>client: registerAotClient</code> from generated <code>aot/entry.client.mjs</code>.</li><li><code>styles: linkStyles</code> (<code>@microsoft/webui-framework/styles/link.js</code>) for Shadow + Light <code>--css link</code> builds.</li><li><code>styles: lightLinkStyles</code> (<code>@microsoft/webui-framework/styles/light-link.js</code>) for Light-only <code>--dom light --css link</code> builds.</li><li><code>styles: inlineStyles</code> (<code>@microsoft/webui-framework/styles/style.js</code>) for <code>--css style</code> builds.</li><li><code>styles: moduleStyles</code> (<code>@microsoft/webui-framework/styles/module.js</code>) for <code>--css module</code> builds.</li><li>Omit <code>styles</code> for styleless apps or Light DOM SSR-only Link/Style pages where <code>&lt;head&gt;</code> owns CSS.</li><li><code>staticHosts</code> (<code>@microsoft/webui-framework/static-hosts.js</code>) only when scriptless components mount dynamically in routes, <code>&lt;if&gt;</code>, or <code>&lt;for&gt;</code> (or via imperative client creation or browser-applied state updates).</li><li><code>renderCompletion</code> (<code>@microsoft/webui-framework/render-completion.js</code>) only when application code calls <code>$whenRendered()</code> directly (auto-enabled when <code>@microsoft/webui-framework/virtual.js</code> is imported or when the app registers <code>&lt;if lazy&gt;</code> regions). Pass <code>renderCompletion: hydrationCompletion</code> from <code>@microsoft/webui-framework/hydration.js</code> instead when you also need <code>$whenHydrated()</code> / <code>whenHydrated()</code>.</li></ul><p>Full-featured startup entry (pass only the CSS strategy matching your build's
+<code>--css</code> flag, or an array of the matching installers listed in
+<code>requiredCapabilities.styleStrategies</code> when per-component <code>.link.css</code> /
+<code>.style.css</code> / <code>.module.css</code> overrides mix strategies in one build):</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; startRuntime &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/runtime.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; registerAotClient &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">./aot/entry.client.mjs</span><span class="hl-string">'</span>;
+<span class="hl-comment">//</span><span class="hl-comment"> Match your build's --css flag: linkStyles (styles/link.js),
+</span><span class="hl-comment">//</span><span class="hl-comment"> lightLinkStyles (styles/light-link.js), inlineStyles (styles/style.js),
+</span><span class="hl-comment">//</span><span class="hl-comment"> or moduleStyles (styles/module.js).
+</span><span class="hl-keyword">import</span> &#123; linkStyles &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/styles/link.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; staticHosts &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/static-hosts.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; renderCompletion &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/render-completion.js</span><span class="hl-string">'</span>;
+
+startRuntime(&#123;
+  client: registerAotClient,
+  styles: linkStyles,
+  staticHosts,
+  renderCompletion,
+&#125;);
+</code></pre></code-block><p><code>startRuntime()</code> validates required runtime and style capabilities immediately
+at startup and throws an actionable error naming the exact missing import if a
+required style strategy or capability is omitted.
+Native <code>webui app build</code> and <code>webui-press</code> automatically inject build-derived
+bundler defines so unused runtime subsystems (such as <code>&lt;if lazy&gt;</code>, deferred
+hydration, forms, streaming, or client mounting) are tree-shaken away. Pure
+client-mounted apps can also opt out of SSR hydration with <code>&#123; hydrate: false &#125;</code>
+in <code>createRuntimeDefines()</code> (note that disabling SSR hydration remounts
+disconnected client views fresh on reconnect after teardown rather than
+re-adopting DOM nodes in place; attempting to hydrate SSR markup when hydration
+is disabled fails loudly at startup and mount). Custom Node pipelines can
+auto-wire defines and chunk grouping with <code>createRuntimeDefines()</code>,
+<code>createViteConfig()</code>, <code>createRolldownOptions()</code>, or <code>createEsbuildOptions()</code>
+and verify bundles ahead of deployment with <code>built.requiredCapabilities</code>,
+<code>verifyRuntimeCapabilities()</code>, and <code>assertClientCapabilities()</code> from
+<code>@microsoft/webui/build.js</code>; see
+<a href="/webui/build/integrations/node#build-time-capability-verification">Build-time capability verification</a>.</p><p><a id="lazy-hydration"></a></p><h2 id="deferred-hydration-lifecycle">Deferred Hydration Lifecycle <a class="header-anchor" href="/webui/build/hydration/#deferred-hydration-lifecycle" aria-label="Link to Deferred Hydration Lifecycle">#</a></h2><p>Deferred policies keep the trusted SSR subtree in the DOM. They change when
+browser rendering work and component bindings/listeners activate; they do not
+defer HTML parsing, DOM construction, custom-element definition, or resource
+discovery.</p><ul><li>Visibility policies activate shortly before the component enters the
+viewport or immediately before interaction.</li><li>Interaction policy waits for pointer, focus, keyboard, input, change, or click
+intent and can keep the component module graph out of startup JavaScript and
+heap.</li><li>Client-created components, successfully hydrated reconnects, and eager
+instance overrides mount eagerly.</li><li><code>hydratedCallback()</code> is the cross-policy signal for work that requires
+bindings or <code>w-ref</code> values. External callers can passively await upgrade and
+initial hydration with <code>whenHydrated(el)</code> or <code>el.$whenHydrated()</code> from
+<code>@microsoft/webui-framework/hydration.js</code> without forcing deferred hydration.</li><li><code>this.$hydratedFromSSR</code> is a read-only boolean reporting whether the instance's
+initial mount hydrated existing SSR DOM (<code>true</code> across eager, lazy-deferred,
+and streamed SSR, including while still deferred, and sticky across
+disconnect/reconnect; <code>false</code> on client-created and soft-nav mounts). Prefer
+<code>static loader()</code> + <code>ssrFresh</code> for route-level data, and check
+<code>this.$hydratedFromSSR</code> in component-level islands that fetch data on mount.</li><li>Missing optional coordinator/browser support falls back to eager hydration.</li><li>Initial SSR bootstrap state remains available while active SSR-open
+<code>&lt;if lazy&gt;</code> scripts and interaction boundaries settle (up to a 15-second
+safety timeout), and is released automatically afterwards or on soft
+navigation so startup payloads are never retained indefinitely. Applications
+can read initial server-projected state before release via <code>getSSRState(key?)</code>
+(from <code>@microsoft/webui-framework</code> or <code>runtime.js</code>) and hold the bootstrap
+window across custom asynchronous component-module imports via
+<code>retainSSRState(promise?, timeoutMs?)</code>.</li></ul><p>See the <a href="/webui/learn/directives/lazy">Lazy Component Policy</a> reference for
+the complete policy matrix, required reservation syntax, combinations, and
+per-instance overrides.</p><h2 id="interaction-triggered-application-hydration">Interaction-Triggered Application Hydration <a class="header-anchor" href="/webui/build/hydration/#interaction-triggered-application-hydration" aria-label="Link to Interaction-Triggered Application Hydration">#</a></h2><p>Mark the application component:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">template</span> <span class="hl-attr">w-hydrate</span>=<span class="hl-string">"</span><span class="hl-string">interaction</span><span class="hl-string">"</span>&gt;
+  &lt;<span class="hl-tag">nav</span>&gt;...&lt;/<span class="hl-tag">nav</span>&gt;
+  &lt;<span class="hl-tag">outlet</span> /&gt;
+&lt;/<span class="hl-tag">template</span>&gt;
+</code></pre></code-block><p>Then use the small router interaction entry instead of eagerly importing the
+component graph:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123;
+  installInteractionHydration,
+  wakeInteractionHydration,
+&#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/interaction-hydration.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; routePreload &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-delivery/router/preload.js</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">const</span> preload <span class="hl-keyword">=</span> routePreload(&#123; <span class="hl-attr">onIntent</span>: () <span class="hl-keyword">=&gt;</span> wakeInteractionHydration() &#125;);
+<span class="hl-keyword">const</span> disposeHydration <span class="hl-keyword">=</span> installInteractionHydration(&#123;
+  <span class="hl-attr">onError</span>: () <span class="hl-keyword">=&gt;</span> preload.destroy(),
+  <span class="hl-attr">load</span>: <span class="hl-keyword">async</span> () <span class="hl-keyword">=&gt;</span> &#123;
+    <span class="hl-keyword">const</span> [, &#123; WebUIRouter, navigationCache &#125;] <span class="hl-keyword">=</span> await <span class="hl-property">Promise</span>.all([
+      import(<span class="hl-string">'</span><span class="hl-string">./component-definitions.js</span><span class="hl-string">'</span>),
+      import(<span class="hl-string">'</span><span class="hl-string">@microsoft/webui-delivery/router.js</span><span class="hl-string">'</span>),
+    ]);
+    <span class="hl-keyword">new</span> WebUIRouter().start(&#123; preload, cache: navigationCache(), loaders &#125;);
+  &#125;,
+&#125;);
+<span class="hl-keyword">try</span> &#123;
+  preload.prepare();
+&#125; <span class="hl-keyword">catch</span> (error) &#123;
+  disposeHydration();
+  <span class="hl-keyword">throw</span> error;
+&#125;
+</code></pre></code-block><p>Use <code>router/preload.js</code> for the static import and keep <code>router.js</code> behind
+<code>import()</code> so the bundler can defer navigation code until activation.
+Mouse hover can prefetch a route. Pointer-down, focus, keyboard, <code>input</code>, and
+<code>change</code> interactions start loading the application; an eligible click waits
+until it is ready, while early <code>input</code> and <code>change</code> edits apply natively without
+cancellation and replay once in last-edit order (preserving <code>InputEvent</code> payload
+such as <code>data</code>, <code>inputType</code>, and <code>isComposing</code>, including non-composed <code>change</code>
+events inside open Shadow DOM) after the target listeners are ready.
+The component-definitions entry imports <code>startRuntime</code> from <code>runtime.js</code>, any
+required style/capability installers (for example <code>linkStyles</code> from
+<code>styles/link.js</code>), and its component modules, then calls
+<code>startRuntime(&#123; styles: linkStyles &#125;)</code>.</p><p>This policy trades first-interaction latency for lower startup JS and heap, so
+measure both. Prefer an eager root with <code>w-render="lazy"</code> descendants when
+request-to-hydrated time matters. Synthetic replay cannot preserve transient
+user activation or target closed-shadow controls; hydrate those paths eagerly.</p><p>For one offscreen singleton, interaction hydration can be combined with lazy
+rendering. The boundary hydrates immediately after its module loads rather than
+entering the visibility queue. See
+<a href="/webui/learn/directives/lazy#lazy-rendering-until-interaction">Lazy Rendering Until Interaction</a>
+for syntax and usage constraints.</p><p>Non-router apps can instead use the lower-level
+<code>installInteractionHydration(&#123; load &#125;)</code> entry (or <code>installIslandDelegation()</code>
+from <code>@microsoft/webui-framework/island-delegation.js</code> for per-island startup).
+Its <code>load()</code> promise must mean all target listeners are ready. Use
+<code>isInteractionReplay(event)</code> (or <code>isIslandReplay(event)</code>) when ancestor capture
+work must distinguish the synthetic replay.</p><h3 id="pre-hydration-form-edits-and-caret-selection">Pre-hydration form edits and caret selection <a class="header-anchor" href="/webui/build/hydration/#pre-hydration-form-edits-and-caret-selection" aria-label="Link to Pre-hydration form edits and caret selection">#</a></h3><p>When a user interacts with native form controls (<code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code>,
+<code>&lt;select&gt;</code>, <code>&lt;option&gt;</code>) or <code>WebUIFormElement</code> controls before initial SSR
+hydration completes (such as under <code>w-hydrate="lazy"</code>, <code>w-hydrate="interaction"</code>,
+or <code>installIslandDelegation()</code>):</p><ul><li><strong>Focused caret and selection:</strong> If a text-selectable <code>&lt;input&gt;</code> or
+<code>&lt;textarea&gt;</code> inside the hydrating component has focus, its active selection
+range and direction are preserved across initial hydration in both Light DOM
+and open Shadow DOM.</li><li><strong>User-edited controls:</strong> Initial SSR hydration and queued pre-hydration state
+replays do not overwrite controls the user already modified from their SSR
+defaults (typed <code>&lt;input&gt;</code>/<code>&lt;textarea&gt;</code> values, toggled checkboxes, changed
+radio groups including <code>form="..."</code> associations, and changed <code>&lt;select&gt;</code>
+options). Untouched controls still receive queued initial updates, and normal
+reactive updates after hydration continue to patch controls as usual.</li><li><strong>Early edit replay:</strong> With <code>installInteractionHydration()</code> and
+<code>installIslandDelegation()</code>, native <code>input</code> and <code>change</code> events wake hydration
+without cancelling user input and dispatch one coalesced replay per control
+and event type in last-edit order once the owning module finishes loading.</li><li>Components without form controls skip these checks completely during
+hydration.</li></ul><h3 id="images-in-deferred-components">Images in deferred components <a class="header-anchor" href="/webui/build/hydration/#images-in-deferred-components" aria-label="Link to Images in deferred components">#</a></h3><p>Visibility-deferred hydration delays JavaScript bindings, not image fetching. Use
+<code>loading="lazy"</code>, <code>srcset</code>, <code>sizes</code>, and explicit image dimensions.</p><p>An <code>@load</code> or <code>@error</code> event may fire before a deferred component hydrates. If
+component state depends on it, bind the image with <code>w-ref</code> and reconcile its
+current status in <code>hydratedCallback()</code>:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>@observable imageState <span class="hl-keyword">=</span> <span class="hl-string">'</span><span class="hl-string">pending</span><span class="hl-string">'</span>;
+image<span class="hl-keyword">!</span>: HTMLImageElement;
+
+protected override hydratedCallback(): <span class="hl-keyword">void</span> &#123;
+  <span class="hl-attr">if</span> (this.image.complete) this.<span class="hl-attr">updateImageState</span>();
+&#125;
+
+updateImageState(): <span class="hl-keyword">void</span> &#123;
+  this.imageState = this.image.naturalWidth &gt; <span class="hl-property">0</span> ? <span class="hl-string">'</span><span class="hl-string">loaded</span><span class="hl-string">'</span> : <span class="hl-string">'</span><span class="hl-string">error</span><span class="hl-string">'</span>;
+&#125;
+</code></pre></code-block><p>Call the same idempotent method from <code>@load</code> and <code>@error</code>.</p><h2 id="progressive-streaming-hydration">Progressive Streaming Hydration <a class="header-anchor" href="/webui/build/hydration/#progressive-streaming-hydration" aria-label="Link to Progressive Streaming Hydration">#</a></h2><p>WebUI can hydrate a complete child region while its reusable parent component
+is still rendering. Author a
+<a href="/webui/learn/directives/boundary"><code>&lt;boundary&gt;</code></a> where readiness changes:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">&lt;!--</span><span class="hl-comment"> index.html </span><span class="hl-comment">--&gt;</span>
+&lt;<span class="hl-tag">head</span>&gt;
+  &lt;<span class="hl-tag">script</span> <span class="hl-attr">type</span>=<span class="hl-string">"</span><span class="hl-string">module</span><span class="hl-string">"</span> <span class="hl-attr">async</span> <span class="hl-attr">src</span>=<span class="hl-string">"</span><span class="hl-string">/index.js</span><span class="hl-string">"</span>&gt;&lt;/<span class="hl-tag">script</span>&gt;
+&lt;/<span class="hl-tag">head</span>&gt;
+&lt;<span class="hl-tag">body</span>&gt;
+  &lt;<span class="hl-tag">ntp-page</span>&gt;&lt;/<span class="hl-tag">ntp-page</span>&gt;
+&lt;/<span class="hl-tag">body</span>&gt;
+</code></pre></code-block><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">&lt;!--</span><span class="hl-comment"> ntp-page.html </span><span class="hl-comment">--&gt;</span>
+&lt;<span class="hl-tag">main</span>&gt;
+  &lt;<span class="hl-tag">h1</span>&gt;&#123;&#123;title&#125;&#125;&lt;/<span class="hl-tag">h1</span>&gt;
+  &lt;<span class="hl-tag">boundary</span> <span class="hl-attr">name</span>=<span class="hl-string">"</span><span class="hl-string">search-ready</span><span class="hl-string">"</span>&gt;
+    &lt;<span class="hl-tag">search-box</span> <span class="hl-attr">query</span>=<span class="hl-string">"</span><span class="hl-string">&#123;&#123;query&#125;&#125;</span><span class="hl-string">"</span>&gt;&lt;/<span class="hl-tag">search-box</span>&gt;
+  &lt;/<span class="hl-tag">boundary</span>&gt;
+  &lt;<span class="hl-tag">section</span>&gt;&#123;&#123;slowFeed&#125;&#125;&lt;/<span class="hl-tag">section</span>&gt;
+&lt;/<span class="hl-tag">main</span>&gt;
+</code></pre></code-block><p>For a manually authored early entry, start the coordinator before component
+hydration (when <code>&lt;boundary&gt;</code> is declared inside a component like <code>&lt;ntp-page&gt;</code>,
+opt into <code>streamingSpans</code>):</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; startRuntime &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/runtime.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; startStreaming &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/streaming-runtime.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; streamingSpans &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/streaming/spans.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> <span class="hl-string">'</span><span class="hl-string">./ntp-page.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> <span class="hl-string">'</span><span class="hl-string">./search-box.js</span><span class="hl-string">'</span>;
+
+startStreaming(&#123; spans: streamingSpans &#125;);
+startRuntime();
+</code></pre></code-block><p>The host receives a descriptor when rendering reaches <code>search-ready</code>.
+<code>resume</code> / <code>resume_current</code> (<code>resumeCurrent</code>) writes only that boundary,
+allowing <code>&lt;search-box&gt;</code> to hydrate once its code and metadata are ready.
+<code>advance</code> continues through the parent section and the next boundary or
+response end - or, when called on a pending <code>deferrable</code> Document-HTML
+boundary, emits its placeholder (<a href="/webui/learn/directives/boundary#fallback-markup"><code>&lt;fallback&gt;</code></a>
+if authored, or an empty marker placeholder by default) and parks it so the
+rest of the shell flushes immediately and deferred boundaries resolve out of
+order at the tail of <code>&lt;body&gt;</code>.</p><h3 id="out-of-order-streaming-and-browser-support">Out-of-order streaming and browser support <a class="header-anchor" href="/webui/build/hydration/#out-of-order-streaming-and-browser-support" aria-label="Link to Out-of-order streaming and browser support">#</a></h3><p>Deferred boundaries stream as HTML Declarative Partial Updates
+(<code>&lt;template for="wb&#123;id&#125;"&gt;</code> targeting <code>&lt;?marker&gt;</code> / <code>&lt;?start&gt;...&lt;?end&gt;</code>):</p><ul><li><strong>Chrome and Edge 150+</strong>: patched natively in the HTML parser with zero
+fallback JS downloaded, zero allocations, and zero <code>MutationObserver</code>s.</li><li><strong>Firefox, Safari, and older browsers</strong>: the coordinator detects the absence
+of <code>HTMLTemplateElement.prototype.htmlFor</code>, lazily loads a small fallback
+chunk only when a deferred patch arrives, swaps patches into their
+placeholder ranges (including attaching Declarative Shadow DOM), and hydrates
+through the exact same coordinator.</li><li><strong>Preload scanner hoisting</strong>: WebUI automatically hoists <code>&lt;link rel="preload"&gt;</code>,
+<code>&lt;link rel="modulepreload"&gt;</code>, and CSS <code>&lt;link&gt;</code> hints ahead of each deferred
+boundary patch (preserving CSP nonces) so browsers begin fetching boundary
+assets immediately instead of waiting for patch adoption.</li><li><strong>Scriptless deferred boundaries</strong>: <code>Final</code> deferred boundaries containing
+pure HTML (no WebUI component hosts) need no streaming coordinator at all -
+feature-detect native support and lazily import the standalone fallback only
+for browsers that lack <code>htmlFor</code>:</li></ul><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">script</span> <span class="hl-attr">type</span>=<span class="hl-string">"</span><span class="hl-string">module</span><span class="hl-string">"</span>&gt;
+  <span class="hl-keyword">if</span> (<span class="hl-keyword">!</span>(<span class="hl-string">'</span><span class="hl-string">htmlFor</span><span class="hl-string">'</span> <span class="hl-keyword">in</span> <span class="hl-property">HTMLTemplateElement</span>.<span class="hl-property">prototype</span>)) &#123;
+    import(<span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/dpu-fallback.js</span><span class="hl-string">'</span>)
+      .then((m) <span class="hl-keyword">=&gt;</span> m.installDpuFallback());
+  &#125;
+&lt;/<span class="hl-tag">script</span>&gt;
+</code></pre></code-block><p>Browsers with native <code>&lt;template for&gt;</code> support download no external JavaScript
+for scriptless deferred boundaries; other browsers load only the standalone
+<code>@microsoft/webui-framework/dpu-fallback.js</code> fallback.</p><p>Boundaries can also occur in true conditions and selected route content. A
+boundary-bearing subtree reached from a <code>&lt;for&gt;</code> body fails the build with
+<code>boundary-in-repeat</code>. A complete <code>&lt;for&gt;</code> may instead sit inside one boundary,
+and boundaries before or after a <code>&lt;for&gt;</code> are valid.</p><h3 id="separate-coordinator-and-application-assets">Separate coordinator and application assets <a class="header-anchor" href="/webui/build/hydration/#separate-coordinator-and-application-assets" aria-label="Link to Separate coordinator and application assets">#</a></h3><p>The application must explicitly start the coordinator. To keep unrelated
+application code out of <code>&lt;head&gt;</code>, author a small pure-ESM entry using
+<code>startStreaming(options?)</code> from <code>@microsoft/webui-framework/streaming-runtime.js</code>:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">//</span><span class="hl-comment"> src/streaming.ts
+</span><span class="hl-comment">//</span><span class="hl-comment"> Ideal for entry-document streaming and out-of-order Declarative Partial Updates
+</span><span class="hl-keyword">import</span> &#123; startStreaming &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/streaming-runtime.js</span><span class="hl-string">'</span>;
+
+startStreaming();
+</code></pre></code-block><p><code>startStreaming(options?)</code> mirrors <code>startRuntime(options?)</code>: omitted streaming
+capabilities are tree-shaken automatically by standard ES module bundlers:</p><ul><li>Bare <code>startStreaming()</code> when <code>&lt;boundary&gt;</code> is only in the entry document with external <code>&lt;link&gt;</code> or no CSS and scripted or native elements.</li><li><code>spans: streamingSpans</code> (<code>@microsoft/webui-framework/streaming/spans.js</code>) when <code>&lt;boundary&gt;</code> lives inside reusable component templates.</li><li><code>styles: streamingStyles</code> (<code>@microsoft/webui-framework/streaming/styles.js</code>) when streaming <code>--css style</code> inline stylesheets (or Shadow DOM checkpoints with inline styles).</li><li><code>staticHosts: streamingStaticHosts(...)</code> (<code>@microsoft/webui-framework/streaming/static-hosts.js</code>) when boundaries stream scriptless custom-element hosts.</li></ul><p>For applications that use all three streaming capabilities:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; startStreaming &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/streaming-runtime.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; streamingSpans &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/streaming/spans.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; streamingStyles &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/streaming/styles.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; streamingStaticHosts &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/streaming/static-hosts.js</span><span class="hl-string">'</span>;
+
+startStreaming(&#123;
+  spans: streamingSpans,
+  styles: streamingStyles,
+  staticHosts: streamingStaticHosts(() <span class="hl-keyword">=&gt;</span>
+    import(<span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/static-hosts.js</span><span class="hl-string">'</span>).then((m) <span class="hl-keyword">=&gt;</span> m.staticHosts()),
+  ),
+&#125;);
+</code></pre></code-block><p><code>startStreaming()</code> validates required streaming capabilities at startup and as
+chunks arrive, failing immediately and loudly with exact import instructions if
+component-scoped spans, inline styles, or scriptless custom-element hosts are
+encountered without the matching capability. You can also verify streaming
+coordinator bundles at build time via <code>webui app build</code> or
+<code>assertClientCapabilities()</code> in
+<a href="/webui/build/integrations/node#build-time-capability-verification"><code>@microsoft/webui/build.js</code></a>.</p><p>Register this file as a normal entry in your bundler, alongside the application
+entry. WebUI does not create entries, inject this import, or provide a streaming
+build plugin. Streaming does not require a particular bundler:</p><ul><li>Emit the streaming entry separately from application startup, preserving its
+initialization side effect.</li><li>Share framework modules between the entries rather than bundling duplicate
+registries or lifecycle state.</li><li>Identify the coordinator output and its static dependencies through the
+bundler's entry metadata, not generated filenames. Keep application code and
+dynamic hydration imports out of its early preload list.</li></ul><p>Use your bundler's existing output metadata and asset handoff to map those
+outputs to deployed URLs. No separate WebUI streaming manifest is required.</p><p>Render the resolved URLs in your page:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">head</span>&gt;
+  &lt;<span class="hl-tag">for</span> <span class="hl-attr">each</span>=<span class="hl-string">"</span><span class="hl-string">href in streamingImports</span><span class="hl-string">"</span>&gt;
+    &lt;<span class="hl-tag">link</span> <span class="hl-attr">rel</span>=<span class="hl-string">"</span><span class="hl-string">modulepreload</span><span class="hl-string">"</span> <span class="hl-attr">href</span>=<span class="hl-string">"</span><span class="hl-string">&#123;&#123;href&#125;&#125;</span><span class="hl-string">"</span>&gt;
+  &lt;/<span class="hl-tag">for</span>&gt;
+  &lt;<span class="hl-tag">script</span> <span class="hl-attr">type</span>=<span class="hl-string">"</span><span class="hl-string">module</span><span class="hl-string">"</span> <span class="hl-attr">async</span> <span class="hl-attr">src</span>=<span class="hl-string">"</span><span class="hl-string">&#123;&#123;streamingUrl&#125;&#125;</span><span class="hl-string">"</span>&gt;&lt;/<span class="hl-tag">script</span>&gt;
+&lt;/<span class="hl-tag">head</span>&gt;
+&lt;<span class="hl-tag">body</span>&gt;
+  &lt;<span class="hl-tag">ntp-page</span>&gt;&lt;/<span class="hl-tag">ntp-page</span>&gt;
+  &lt;<span class="hl-tag">script</span> <span class="hl-attr">type</span>=<span class="hl-string">"</span><span class="hl-string">module</span><span class="hl-string">"</span> <span class="hl-attr">src</span>=<span class="hl-string">"</span><span class="hl-string">&#123;&#123;applicationUrl&#125;&#125;</span><span class="hl-string">"</span> <span class="hl-attr">fetchpriority</span>=<span class="hl-string">"</span><span class="hl-string">low</span><span class="hl-string">"</span>&gt;&lt;/<span class="hl-tag">script</span>&gt;
+&lt;/<span class="hl-tag">body</span>&gt;
+</code></pre></code-block><p>The coordinator must execute while the document is still parsing, so use
+<code>type="module" async</code> for its head script. A module without <code>async</code> waits for
+parsing to finish. The mode marker keeps streamed roots deferred and prevents
+premature completion if the application arrives first.</p><p>Do not globally inject the coordinator into every module. Load its entry
+explicitly instead. Do not preload deferred application chunks; authored
+<code>fetchpriority="low"</code> modules are excluded from WebUI's automatic modulepreload
+hints. Footer placement alone does not disable those hints.</p><p>When you deliver an application entry, deliver any required static shared-chunk
+<code>modulepreload</code> links alongside it. Otherwise the browser must fetch the entry
+before discovering those chunks, adding a network round trip. For a deferred
+entry, keep these links beside that entry in the body rather than moving them
+to the head. Use your bundler's existing dependency metadata for their URLs.</p><p>Delaying every component definition also delays interactivity and keeps pending
+state alive longer. Load registrations needed for early-interactive boundaries
+when needed, and defer unrelated application startup. Compiler-owned scriptless
+hosts can load framework support on demand without importing your application.</p><h3 id="timing-and-lifecycle">Timing and lifecycle <a class="header-anchor" href="/webui/build/hydration/#timing-and-lifecycle" aria-label="Link to Timing and lifecycle">#</a></h3><p>An explicitly bounded child can hydrate before its unfinished parent.
+Other descendants wait for the parent. Registration alone does not prove
+readiness: streamed metadata and HTML must also have arrived.</p><p>Use <code>hydratedCallback()</code> for setup that needs bindings, events, or <code>w-ref</code>
+references. It runs synchronously exactly once after the first successful
+ordinary hydration, client mount, streamed activation, or dormant static-host
+wake, including a lazy activation. <code>connectedCallback()</code> can run earlier on a
+lazy or deferred streamed host and can run again after reconnect, so it is not a
+universal post-hydration signal. Actual timing still depends on module download,
+visibility, server progress, and transport delivery.</p><p>WebUI dispatches these events on <code>window</code>:</p><ul><li><code>webui:boundary-hydrated</code> after each commit, only when
+<code>window.__WEBUI_STREAMING_DEBUG__ === true</code>. Its <code>CustomEvent.detail</code> contains
+<code>&#123; sequence, terminal, kind &#125;</code>. Sequence numbers are response order, not
+authored names. Keep this diagnostics flag off in production.</li><li><code>webui:hydration-complete</code> once the empty terminal record has arrived and no
+eager component, checkpoint, generated span, definition waiter, or ancestor
+barrier remains pending. It means the complete response lifecycle is done,
+not merely that the first interactive child is ready.</li></ul><h3 id="measuring-commits-in-production">Measuring commits in production <a class="header-anchor" href="/webui/build/hydration/#measuring-commits-in-production" aria-label="Link to Measuring commits in production">#</a></h3><p>An analytics script may load after early hydration events. Read the
+performance timeline instead: WebUI emits a <code>performance.mark()</code> for each
+commit without a flag or listener.</p><table><thead><tr><th>Mark</th><th>Emitted when</th></tr></thead><tbody><tr><td><code>webui:boundary:&lt;id&gt;</code></td><td>A checkpoint commits</td></tr><tr><td><code>webui:boundary:&lt;id&gt;:update</code></td><td>A projected state update is applied</td></tr><tr><td><code>webui:span:&lt;id&gt;</code></td><td>A generated parent span completes</td></tr><tr><td><code>webui:streaming:terminal</code></td><td>The terminal record settles</td></tr></tbody></table><p>Because marks sit in the performance timeline, they can be read at any later
+point:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">const</span> commits <span class="hl-keyword">=</span> performance
+  .getEntriesByType(<span class="hl-string">"</span><span class="hl-string">mark</span><span class="hl-string">"</span>)
+  .filter((entry) <span class="hl-keyword">=&gt;</span> entry.name.startsWith(<span class="hl-string">"</span><span class="hl-string">webui:</span><span class="hl-string">"</span>));
+</code></pre></code-block><p>Boundary <code>&lt;id&gt;</code> values are response-local occurrence IDs, not declaration IDs
+or authored names. Span IDs use a separate response-local namespace.</p><h3 id="hydrating-across-several-tasks">Hydrating across several tasks <a class="header-anchor" href="/webui/build/hydration/#hydrating-across-several-tasks" aria-label="Link to Hydrating across several tasks">#</a></h3><p>By default the coordinator drains its queue in one pass, which reaches
+interactivity soonest. That assumes boundaries arrive spread across the
+response. If an intermediary buffers and coalesces the response, records can all
+arrive at once and hydrate in a single long task - exactly what streaming is
+meant to avoid.</p><p>Set a millisecond budget to make the coordinator yield to the browser between
+boundaries instead:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-property">window</span>.__WEBUI_STREAMING_SLICE_MS__ <span class="hl-keyword">=</span> <span class="hl-property">5</span>;
+</code></pre></code-block><p>Set it before the application entry runs. It trades total hydration time and
+the last boundary's interactivity for responsiveness during hydration, so leave
+it unset unless you have measured a long task. Record order and every
+correctness guarantee are unchanged.</p><p>Use the host streaming API rather than constructing or modifying generated
+records. Malformed, truncated, out-of-order, or over-budget streams fail closed,
+log an error, and do not emit <code>webui:hydration-complete</code>. Rebuild and deploy
+the compiled artifacts, handler, and browser assets together. Mixed-version
+streaming deployments are not supported.</p><h3 id="csp-and-delivery">CSP and delivery <a class="header-anchor" href="/webui/build/hydration/#csp-and-delivery" aria-label="Link to CSP and delivery">#</a></h3><p>Pass the request nonce with <code>RenderOptions::with_nonce</code>. The handler applies it
+to generated inline boundary scripts and module-preload hints. Give authored
+application module scripts and any host-authored <code>rel="modulepreload"</code> links
+the same response nonce. Preloading without it can give an imported module graph
+different CSP authorization than its entry script, including later CSS-module
+imports. Keep the application's script and style policies in force; do not
+allow <code>data:</code> scripts to compensate. Use a fresh nonce per response.</p><p>For an authored entry, supply <code>cspNonce</code> as trusted server state using the same
+value passed to <code>with_nonce</code>:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&lt;<span class="hl-tag">script</span> <span class="hl-attr">type</span>=<span class="hl-string">"</span><span class="hl-string">module</span><span class="hl-string">"</span> <span class="hl-attr">src</span>=<span class="hl-string">"</span><span class="hl-string">/index.js</span><span class="hl-string">"</span> <span class="hl-attr">nonce</span>=<span class="hl-string">"</span><span class="hl-string">&#123;&#123;cspNonce&#125;&#125;</span><span class="hl-string">"</span>&gt;&lt;/<span class="hl-tag">script</span>&gt;
+</code></pre></code-block><p><code>FlushWriter::flush</code> means that WebUI handed all currently buffered bytes to the
+HTTP transport. A server adapter, compression layer, CDN, or reverse proxy can
+still buffer those bytes. Disable response buffering where appropriate and
+verify early delivery through the production path.</p><h3 id="updates">Updates <a class="header-anchor" href="/webui/build/hydration/#updates" aria-label="Link to Updates">#</a></h3><p>Commit an occurrence as updatable only when complete SSR markup should become
+interactive before its slow state resolves. <code>update(instanceId, patch)</code> applies
+projected state through normal reactivity. It never inserts or replaces markup
+and never reruns hydration. If the class or parent barrier is still pending,
+WebUI queues one shallow patch and applies it after successful activation.</p><h2 id="trusted-types">Trusted Types <a class="header-anchor" href="/webui/build/hydration/#trusted-types" aria-label="Link to Trusted Types">#</a></h2><p>WebUI automatically uses Trusted Types for native compiled templates and generated
+CSS import maps when the browser supports them. By default, there is no setup call
+or special import order: WebUI creates its private policy, named <strong><code>webui</code></strong>, lazily
+on first use and caches created policies per <code>(window, name)</code>.</p><p>The application decides whether to enforce Trusted Types through its response CSP:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>require-trusted-types-for 'script'; trusted-types webui
+</code></pre></code-block><p>To use a host-allowlisted policy name or a pre-created policy object instead of the
+default <code>webui</code> name, pass <code>trustedTypes: trustedTypesPolicy(...)</code> to
+<code>startRuntime()</code> or <code>startStreaming()</code> (exported from <code>@microsoft/webui-framework</code>,
+<code>@microsoft/webui-framework/runtime.js</code>, and
+<code>@microsoft/webui-framework/streaming-runtime.js</code>):</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; startRuntime, trustedTypesPolicy &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/runtime.js</span><span class="hl-string">'</span>;
+
+<span class="hl-comment">//</span><span class="hl-comment"> Custom allowlisted policy name (created lazily and cached per window/name)
+</span>startRuntime(&#123;
+  trustedTypes: trustedTypesPolicy(<span class="hl-string">'</span><span class="hl-string">app-trusted-types</span><span class="hl-string">'</span>),
+&#125;);
+
+<span class="hl-comment">//</span><span class="hl-comment"> Or inject a pre-created policy object (&#123; createHTML, createScript? &#125;)
+</span>startRuntime(&#123;
+  trustedTypes: trustedTypesPolicy(hostPolicy),
+&#125;);
+
+<span class="hl-comment">//</span><span class="hl-comment"> Restore the default 'webui' policy (reuses any previously created 'webui' policy)
+</span>startRuntime(&#123;
+  trustedTypes: trustedTypesPolicy(<span class="hl-property">undefined</span>),
+&#125;);
+</code></pre></code-block><p>Omitting <code>trustedTypes</code> keeps <code>trustedTypesPolicy</code> completely tree-shaken out of
+default bundles (zero extra bytes). When a pre-created policy object is supplied,
+WebUI still validates immutable compiler-template registration and
+<code>script.type === 'importmap'</code> before invoking <code>createHTML()</code> or <code>createScript()</code>.</p><p>These directives supplement, not replace, your nonce-based <code>script-src</code> and
+<code>style-src</code> policy. Pass the fresh response nonce to WebUI's renderer. Dynamic
+<code>&lt;link&gt;</code> and <code>&lt;style&gt;</code> elements created by the framework and router (Light-DOM and
+Shadow-DOM stylesheet links, stylesheet preloads, virtualizer base styles, and view
+transitions) resolve the active CSP nonce via <code>resolveCspNonce(doc?)</code> in order:
+<code>window.__webui.nonce</code>, falling back to <code>&lt;meta name="webui-nonce" content="..."&gt;</code>.
+Nonces and Trusted Types solve different problems. WebUI does not create a
+<code>default</code> policy or require <code>'unsafe-eval'</code>.</p><p>If CSP restricts policy names, it must allow <code>webui</code> (or the policy name passed to
+<code>trustedTypesPolicy()</code>), even when sink enforcement is not enabled. Let WebUI
+create its named policy (or pass a pre-created policy object) and share one framework
+module across bundles to avoid duplicate-policy rejection. Policy creation errors are
+reported, not bypassed with strings. Browsers without Trusted Types keep normal rendering.
+With <code>startRuntime()</code>, native WebUI routes support JSON and NDJSON partial
+navigation under enforcement, including compiled conditions on routes that
+were not part of the initial render. Conditions arrive as data, not scripts
+to execute. Rebuild the protocol, lazy packs, and generated component assets
+with the matching compiler when upgrading the framework and delivery packages.</p><p><strong>This policy is not an HTML sanitizer.</strong> Treat compiled client template modules
+and component asset modules as executable application code. Serve them from trusted
+endpoints and never populate them from user HTML or request state.
+Compiler-generated client modules register trusted, immutable HTML templates.
+Keep untrusted data in normal escaped bindings.</p><p>Raw triple-brace state HTML is <strong>not</strong> promoted through the compiler policy.
+Client raw-HTML updates with strings remain blocked under enforcement; a rejected
+update leaves its previous DOM intact. FAST/string templates, arbitrary scripts,
+event-handler attributes, and script URLs are not authorized by the compiler policy.
+Trusted Types also does not sanitize HTML already delivered by the server.</p><h2 id="build-time-state-projection">Build-Time State Projection <a class="header-anchor" href="/webui/build/hydration/#build-time-state-projection" aria-label="Link to Build-Time State Projection">#</a></h2><p>State projection is automatic with the WebUI plugin. Keep using your own
+bundler, such as esbuild, Rspack, or Webpack, for browser code:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>webui build ./src --out ./dist --plugin<span class="hl-keyword">=</span>webui
+</code></pre></code-block><p>No bundler plugin or projection file is needed. The build does not bundle or
+rewrite your JavaScript. Rebuild both the protocol and your browser bundle
+when you change component source, and deploy them together. If a package
+ships separately compiled browser code, build that output from the same
+source revision WebUI analyzes. A stale package <code>dist</code> can need different
+state than the source declares.</p><p>For automatic projection, put the class in the template's same-named <code>.ts</code> or
+<code>.js</code> file, not both. Register it once with a top-level <code>Class.define('tag')</code>
+or <code>customElements.define('tag', Class)</code> call. Import <code>WebUIElement</code>,
+<code>observable</code>, and <code>attr</code> from <code>@microsoft/webui-framework</code> (or <code>WebUIFormElement</code>
+from <code>@microsoft/webui-framework/form.js</code>); named aliases and
+namespace imports work. Inherited fields can be inferred through explicit
+relative <code>.ts</code> or <code>.js</code> imports in the app source tree (or the script's
+directory for external components). A <code>.js</code> specifier can refer to its <code>.ts</code>
+source when there is no competing JavaScript file.</p><p>Use the same component source and preserve its registrations, inheritance,
+and decorators in the browser bundle. Declare reactive state on the class
+rather than applying decorators at runtime, and pass inline static options to
+<code>@attr(...)</code>. Do not replace component registration methods or patch the
+built-in APIs used by decorators. WebUI can project through a custom
+field or method decorator when it can prove that decorator leaves reactive
+state unchanged. For example, a decorator can record a member name in a
+private <code>WeakMap</code>, or return an unchanged method descriptor. A plain WebUI
+build doesn't execute decorators or infer the effects of arbitrary calls,
+aliases, custom loaders, or registration code. If it cannot prove a
+component's state needs, it warns (<code>PROJ-B003</code>) and retains full state for
+responses that need that component rather than dropping fields. A component
+with no state fields can still project to an empty object.</p><p>If you need to verify which source modules and bytes your external bundler
+actually emitted, supply <a href="/webui/build/integrations/node#exact-proof-from-an-external-bundler">exact bundle proof</a>.
+Use <a href="/webui/build/integrations/node#single-compilation-builds">single-compilation builds</a>
+if your entry imports generated lazy or component modules.</p><h2 id="state-sent-to-the-browser">State Sent to the Browser <a class="header-anchor" href="/webui/build/hydration/#state-sent-to-the-browser" aria-label="Link to State Sent to the Browser">#</a></h2><p>For components with proven state surfaces, the initial page includes whole
+<code>@observable</code> and <code>@attr</code> values needed on the active route, plus the narrow
+leaf fields needed by template event arguments, client-primed native properties,
+and template-only bindings driven by reactive state (such as inactive <code>&lt;if&gt;</code>
+branches, <code>&lt;for&gt;</code> bodies, mixed bindings, and child components mounted inside
+them). Template values used only for server rendering - including static sibling
+fields in the same object - stay out of browser state. Closed lazy regions do not
+add initial state. Projected <code>@attr</code> and template fields use JavaScript property
+names; an existing SSR host attribute still wins during hydration.</p><p>For example, <code>open(note.body.length)</code> can receive the UTF-8 byte count
+without sending the text of a long note. Pass <code>note.body</code> instead if the
+handler needs the text itself. Authored observable and attribute values
+are not replaced with lengths.</p><p>Later soft navigations also include the template state needed to render the
+destination components. Inactive sibling routes do not enlarge either payload. If the
+initial page needs no client state, WebUI writes:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>&#123;<span class="hl-string">"</span><span class="hl-string">state</span><span class="hl-string">"</span>:&#123;&#125;&#125;
+</code></pre></code-block><p>Projection is a payload optimization, not a secrecy boundary. Never place
+credentials, private tokens, or other secrets in render state.</p><h2 id="routing">Routing <a class="header-anchor" href="/webui/build/hydration/#routing" aria-label="Link to Routing">#</a></h2><p>The router and framework can mount HTML-only routes from compiled templates
+without empty component classes. If the framework is not loaded and no authored
+custom element owns the destination tag, navigation falls back to a full page
+request.</p></article><nav class="page-nav"><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;routing">← Routing</a><!--/wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;performance">Performance guide →</a><!--/wc--></nav><!--wc--><footer class="site-footer">
+            <!--w1-->WebUI is an open-source project from Microsoft Edge. <a href="https://opensource.org/licenses/MIT">MIT licensed</a>. Built with <a href="/webui/reference/webui-press/">WebUI Press</a>. <a href="https://github.com/microsoft/webui">Source</a> &middot; <a href="/webui/ai/">AI reference</a> &middot; <a href="https://github.com/microsoft/webui/issues/new/choose">Feedback</a><!--/w1-->
+          </footer><!--/wc--></main></div><!--/wc--><script type="application/json" id="webui-data">{"buildId":"sha256:1dd785e1c2c36cf30201efd1c628e0a58705459430ce9e970c1c7383487dff40","styleInventory":"7f","componentStyles":{"closures":{"code-block":["code-block"],"docs-appearance":["docs-appearance"],"docs-outline":["docs-outline"],"docs-search":["docs-search"],"docs-sidebar-navigation":["docs-sidebar-navigation"],"docs-site-navigation":["docs-site-navigation"],"docs-theme-toggle":["docs-theme-toggle"],"index.html":["docs-outline"]},"resources":{"code-block":{"href":"code-block.css","kind":"link"},"docs-appearance":{"href":"docs-appearance.css","kind":"link"},"docs-outline":{"href":"docs-outline.css","kind":"link"},"docs-search":{"href":"docs-search.css","kind":"link"},"docs-sidebar-navigation":{"href":"docs-sidebar-navigation.css","kind":"link"},"docs-site-navigation":{"href":"docs-site-navigation.css","kind":"link"},"docs-theme-toggle":{"href":"docs-theme-toggle.css","kind":"link"}},"strategy":"link","version":1},"css":["docs-site-navigation.css","docs-search.css","docs-sidebar-navigation.css","docs-appearance.css","docs-theme-toggle.css","docs-outline.css","code-block.css"],"state":{"label":"Copy","navigation":[{"text":"Docs","link":"/webui/start/","section":"start","fullLayout":false},{"text":"AI","link":"/webui/ai/","section":"ai","fullLayout":false},{"text":"Playground","link":"/webui/playground/","section":"playground","fullLayout":true},{"text":"GitHub","link":"https://github.com/microsoft/webui","section":"https://github.com/microsoft/webui","fullLayout":false}]},"staticHosts":["docs-sidebar-navigation"]}</script>
+
+<script type="module" src="/webui/index.js?v=f10ad4c3136f80d5"></script>
+<script type="module" src="/webui/assets/page-3.js?v=2af67f8812d77a87"></script></body></html>

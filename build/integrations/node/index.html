@@ -1,0 +1,870 @@
+<!DOCTYPE html><html lang="en" data-press-theme="default" data-theme-mode="system"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="color-scheme" content="light dark"/><base href="&#x2F;webui&#x2F;"/><meta name="base" content="&#x2F;webui&#x2F;"/><title>Node.js and Bun | WebUI Framework</title><meta name="description" content="Render with the native npm binding, reuse protocols and prepared state, and choose buffered or host-paced streaming responses."/><meta property="og:title" content="Node.js and Bun | WebUI Framework"/><meta property="og:description" content="Render with the native npm binding, reuse protocols and prepared state, and choose buffered or host-paced streaming responses."/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><!--wc--><link rel="canonical" href="https:&#x2F;&#x2F;microsoft.github.io&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;"/><meta property="og:url" content="https:&#x2F;&#x2F;microsoft.github.io&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;"/><!--/wc--><link rel="icon" href="&#x2F;webui&#x2F;logo.svg"/><style>:root{}@media(prefers-color-scheme:dark){:root{}}@media not (forced-colors:active){:root[data-theme=light]{color-scheme:light;}:root[data-theme=dark]{color-scheme:dark;}}</style>
+  <!--w0--><script type="application/json" id="webui-press-appearance">{"themes":[{"id":"default","label":"Default"}],"defaultTheme":"default","defaultMode":"system","storage":{"theme":"webui-press:/webui/:theme","mode":"webui-press:/webui/:mode"}}</script>
+<script src="/webui/appearance-init-1ce29bdeae8f5765.js"></script>
+  <link rel="stylesheet" href="/webui/docs.css">
+  <link rel="stylesheet" href="/webui/appearance.css">
+  <link rel="stylesheet" href="/webui/theme.css">
+  <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "w8ppn3zr79");</script><!--/w0-->
+  <script>
+    /* Restore independent scroll containers before native snapshots when
+       the shell is parsed. Otherwise skip the animation and restore on
+       DOMContentLoaded without blocking first paint. */
+    (function () {
+      var SIDEBAR_KEY = 'webui-press:sidebar-scroll';
+      var MAIN_KEY_PREFIX = 'webui-press:main-scroll:';
+      function sidebar() { return document.querySelector('.sidebar'); }
+      function main() { return document.querySelector('.main-content'); }
+      function mainKey() { return MAIN_KEY_PREFIX + location.pathname + location.search; }
+      function save() {
+        var s = sidebar();
+        if (s) sessionStorage.setItem(SIDEBAR_KEY, s.scrollTop);
+        var m = main();
+        if (m) sessionStorage.setItem(mainKey(), m.scrollTop);
+      }
+      function restore(event) {
+        var skip = document.querySelector('.skip-link');
+        if (skip) skip.href = location.pathname + location.search + '#main-content';
+        var m = main();
+        var transition = event && event.viewTransition;
+        if (transition && !m) {
+          // Only consume the rejection caused by our cancellation.
+          transition.ready.catch(function (error) {
+            if (!(error instanceof DOMException && error.name === 'AbortError')) throw error;
+          });
+          transition.skipTransition();
+        }
+        var s = sidebar();
+        var v = sessionStorage.getItem(SIDEBAR_KEY);
+        if (s && v !== null) s.scrollTop = +v;
+        if (!m) return;
+        if (!location.hash) {
+          var mv = sessionStorage.getItem(mainKey());
+          if (mv !== null) m.scrollTop = +mv;
+        }
+        if (document.activeElement === document.body) {
+          m.focus({ preventScroll: true });
+        }
+      }
+      window.addEventListener('pageswap', save);
+      window.addEventListener('pagehide', save);
+      if ('onpagereveal' in window) {
+        window.addEventListener('pagereveal', restore);
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', restore, { once: true });
+      } else {
+        restore();
+      }
+    })();
+  </script><link rel="stylesheet" href="docs-outline.css" data-webui-resource="docs-outline" data-webui-strategy="link"><link rel="preload" as="style" href="docs-site-navigation.css"><link rel="preload" as="style" href="docs-search.css"><link rel="preload" as="style" href="docs-sidebar-navigation.css"><link rel="preload" as="style" href="docs-appearance.css"><link rel="preload" as="style" href="docs-theme-toggle.css"><link rel="preload" as="style" href="webui-press-tabs.css"><link rel="preload" as="style" href="webui-press-tab.css"><link rel="preload" as="style" href="webui-press-tab-panel.css"><link rel="preload" as="style" href="code-block.css"><link rel="preload" as="style" href="webui-blockquote.css"><link rel="modulepreload" href="/webui/assets/docs-theme-toggle-B2jBwS-2.js"><link rel="modulepreload" href="/webui/assets/webui-press-tab-panel-Db_eziJl.js"><link rel="modulepreload" href="/webui/assets/docs-outline-DkBU0v7j.js"><link rel="modulepreload" href="/webui/assets/webui-blockquote-VqSDJniX.js"><link rel="modulepreload" href="/webui/assets/code-block-XAuiXOet.js"></head><body data-layout="doc"><a class="skip-link" href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#main-content">Skip to content</a><header class="nav-bar"><a href="&#x2F;webui&#x2F;" class="logo" aria-label="WebUI Framework home"><img src="&#x2F;webui&#x2F;logo.svg" alt="" width="32" height="32"/><span>WebUI Framework</span></a><!--wc--><docs-site-navigation section="start"><template shadowrootmode="open"><link rel="stylesheet" href="docs-site-navigation.css" data-webui-resource="docs-site-navigation" data-webui-strategy="link"><nav class="nav-links" aria-label="Primary navigation"><!--wr--><!--wi--><a href="&#x2F;webui&#x2F;start&#x2F;" class="nav-link" active>Docs</a><!--wi--><a href="&#x2F;webui&#x2F;ai&#x2F;" class="nav-link">AI</a><!--wi--><a href="&#x2F;webui&#x2F;playground&#x2F;" class="nav-link">Playground</a><!--wi--><a href="https:&#x2F;&#x2F;github.com&#x2F;microsoft&#x2F;webui" class="nav-link">GitHub</a><!--/wr--><slot name="before-actions"></slot><docs-search><template shadowrootmode="open"><link rel="stylesheet" href="docs-search.css" data-webui-resource="docs-search" data-webui-strategy="link"><button class="trigger" aria-label="Search" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><span class="label">Search</span> <kbd>Ctrl/⌘ K</kbd></button><dialog aria-label="Search documentation"><div class="box"><div class="input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="docs-search-input" name="q" type="text" aria-label="Search documentation" placeholder="Search documentation..." autocomplete="off"/></div><div class="results"><!--wc--><!--/wc--><!--wc--><!--/wc--></div><div class="hint">↑↓ Navigate · Enter Select · Esc Close</div></div></dialog></template></docs-search><!--wc--><slot name="appearance"></slot><!--/wc--><slot name="after-actions"></slot><button class="mobile-menu-btn" type="button" aria-label="Open navigation" aria-controls="mobile-navigation" aria-expanded="false"><span aria-hidden="true">☰</span></button></nav><dialog class="mobile-navigation" id="mobile-navigation" aria-labelledby="mobile-navigation-title"><div class="mobile-navigation-panel"><div class="mobile-navigation-header"><strong id="mobile-navigation-title">Browse WebUI</strong><button class="mobile-navigation-close" type="button" aria-label="Close navigation"><span aria-hidden="true">×</span></button></div><nav class="mobile-primary-nav" aria-label="Primary navigation"><!--wr--><!--wi--><a href="&#x2F;webui&#x2F;start&#x2F;" active>Docs</a><!--wi--><a href="&#x2F;webui&#x2F;ai&#x2F;">AI</a><!--wi--><a href="&#x2F;webui&#x2F;playground&#x2F;">Playground</a><!--wi--><a href="https:&#x2F;&#x2F;github.com&#x2F;microsoft&#x2F;webui">GitHub</a><!--/wr--></nav><!--wc--><!--/wc--><!--wc--><div class="mobile-section-nav"><docs-sidebar-navigation variant="mobile"><template shadowrootmode="open"><link rel="stylesheet" href="docs-sidebar-navigation.css" data-webui-resource="docs-sidebar-navigation" data-webui-strategy="link"><nav class="sidebar-navigation" aria-label="Documentation sections"><!--wr--><!--wi--><div class="sidebar-group"><div class="sidebar-title">Start</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start" class="sidebar-link">What is WebUI?</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;installation" class="sidebar-link">Installation</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;first-page" class="sidebar-link">Your first page</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;first-component" class="sidebar-link">Add a component</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;add-interactivity" class="sidebar-link">Add interaction</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;todo-app" class="sidebar-link">Build a Todo app</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Learn</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;components" class="sidebar-link">Components</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><details class="sidebar-branch"><summary class="sidebar-summary"><span>Template syntax</span></summary><ul class="sidebar-children"><!--wc--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives" class="sidebar-link">Overview</a><!--/wc--></li><!--/wc--><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;signals" class="sidebar-link">Text bindings</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;if" class="sidebar-link">Conditions</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;for" class="sidebar-link">Lists and keys</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;virtual" class="sidebar-link">Virtualized lists and grids</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;attributes" class="sidebar-link">Attributes</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;lazy" class="sidebar-link">Lazy policies</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;route" class="sidebar-link">Routes</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;boundary" class="sidebar-link">Streaming boundaries</a><!--/wc--></li><!--/wr--></ul></details><!--/wc--><!--wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity" class="sidebar-link">Interactivity</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;lazy" class="sidebar-link">Lazy UI</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;state-management" class="sidebar-link">State and data</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;css-tokens" class="sidebar-link">CSS and themes</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;how-it-works" class="sidebar-link">How rendering works</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;react-comparison" class="sidebar-link">Coming from React</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;why" class="sidebar-link">Why WebUI?</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Build</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;routing" class="sidebar-link">Routing</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;hydration" class="sidebar-link">Hydration</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;performance" class="sidebar-link">Performance guide</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><details class="sidebar-branch" open><summary class="sidebar-summary"><span>Backend integrations</span></summary><ul class="sidebar-children"><!--wc--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations" class="sidebar-link">Overview</a><!--/wc--></li><!--/wc--><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;rust" class="sidebar-link">Rust</a><!--/wc--></li><!--wi--><li><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node" class="sidebar-link sidebar-link-active">Node &#x2F; Bun</a><!--/wc--><!--wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;go" class="sidebar-link">Go</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;dotnet" class="sidebar-link">.NET</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;dart" class="sidebar-link">Dart</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;ffi" class="sidebar-link">C &#x2F; FFI</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;wasm" class="sidebar-link">WebAssembly</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;electron" class="sidebar-link">Electron</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;tauri" class="sidebar-link">Tauri</a><!--/wc--></li><!--/wr--></ul></details><!--/wc--><!--wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;serverless-architecture" class="sidebar-link">Service-worker rendering</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Reference</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;examples" class="sidebar-link">Examples</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;benchmarks" class="sidebar-link">Benchmarks</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;cli" class="sidebar-link">CLI</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;best-practices" class="sidebar-link">Best practices</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;plugins" class="sidebar-link">Plugins</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;webui-press" class="sidebar-link">WebUI Press</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;ai" class="sidebar-link">AI authoring reference</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--/wr--></nav></template></docs-sidebar-navigation></div><!--/wc--></div></dialog></template><div slot="appearance"><docs-appearance><template shadowrootmode="open"><link rel="stylesheet" href="docs-appearance.css" data-webui-resource="docs-appearance" data-webui-strategy="link"><button class="trigger" type="button" aria-label="Appearance" title="Appearance" popovertarget="appearance-panel" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.3a2.1 2.1 0 0 0 1.5-3.6 1.6 1.6 0 0 1 1.1-2.7h1.4A3.7 3.7 0 0 0 21 11c0-4.4-4-8-9-8Z"></path><circle cx="7.5" cy="10" r=".8"></circle><circle cx="10.5" cy="6.8" r=".8"></circle><circle cx="15" cy="7.3" r=".8"></circle><circle cx="6.8" cy="14.5" r=".8"></circle></svg></button><div id="appearance-panel" class="panel" role="group" aria-label="Appearance settings" popover><h2>Appearance</h2><slot></slot></div></template><docs-theme-toggle><template shadowrootmode="open"><link rel="stylesheet" href="docs-theme-toggle.css" data-webui-resource="docs-theme-toggle" data-webui-strategy="link"><div role="group" aria-label="Color mode" class="control"><span class="label">Color mode</span><div class="modes"><button type="button" aria-label="System" title="Follow your device's color mode" aria-pressed="true" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8m-4-4v4"></path></svg><span>System</span></button><button type="button" aria-label="Light" title="Use light mode" aria-pressed="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><span>Light</span></button><button type="button" aria-label="Dark" title="Use dark mode" aria-pressed="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.3A8.5 8.5 0 0 1 10.7 3.5a8.5 8.5 0 1 0 9.8 9.8Z"></path></svg><span>Dark</span></button></div></div><!--wc--><!--/wc--></template></docs-theme-toggle></docs-appearance></div></docs-site-navigation><!--/wc--><!--wc--><!--/wc--></header><!--wc--><!--/wc--><!--wc--><div class="layout"><aside class="sidebar" aria-label="Documentation sections"><docs-sidebar-navigation><template shadowrootmode="open"><link rel="stylesheet" href="docs-sidebar-navigation.css" data-webui-resource="docs-sidebar-navigation" data-webui-strategy="link"><nav class="sidebar-navigation" aria-label="Documentation sections"><!--wr--><!--wi--><div class="sidebar-group"><div class="sidebar-title">Start</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start" class="sidebar-link">What is WebUI?</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;installation" class="sidebar-link">Installation</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;first-page" class="sidebar-link">Your first page</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;first-component" class="sidebar-link">Add a component</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;add-interactivity" class="sidebar-link">Add interaction</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;start&#x2F;todo-app" class="sidebar-link">Build a Todo app</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Learn</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;components" class="sidebar-link">Components</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><details class="sidebar-branch"><summary class="sidebar-summary"><span>Template syntax</span></summary><ul class="sidebar-children"><!--wc--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives" class="sidebar-link">Overview</a><!--/wc--></li><!--/wc--><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;signals" class="sidebar-link">Text bindings</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;if" class="sidebar-link">Conditions</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;for" class="sidebar-link">Lists and keys</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;virtual" class="sidebar-link">Virtualized lists and grids</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;attributes" class="sidebar-link">Attributes</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;lazy" class="sidebar-link">Lazy policies</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;route" class="sidebar-link">Routes</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;directives&#x2F;boundary" class="sidebar-link">Streaming boundaries</a><!--/wc--></li><!--/wr--></ul></details><!--/wc--><!--wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;interactivity" class="sidebar-link">Interactivity</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;lazy" class="sidebar-link">Lazy UI</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;state-management" class="sidebar-link">State and data</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;css-tokens" class="sidebar-link">CSS and themes</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;how-it-works" class="sidebar-link">How rendering works</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;react-comparison" class="sidebar-link">Coming from React</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;learn&#x2F;why" class="sidebar-link">Why WebUI?</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Build</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;routing" class="sidebar-link">Routing</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;hydration" class="sidebar-link">Hydration</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;performance" class="sidebar-link">Performance guide</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><details class="sidebar-branch" open><summary class="sidebar-summary"><span>Backend integrations</span></summary><ul class="sidebar-children"><!--wc--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations" class="sidebar-link">Overview</a><!--/wc--></li><!--/wc--><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;rust" class="sidebar-link">Rust</a><!--/wc--></li><!--wi--><li><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node" class="sidebar-link sidebar-link-active">Node &#x2F; Bun</a><!--/wc--><!--wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;go" class="sidebar-link">Go</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;dotnet" class="sidebar-link">.NET</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;dart" class="sidebar-link">Dart</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;ffi" class="sidebar-link">C &#x2F; FFI</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;wasm" class="sidebar-link">WebAssembly</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;electron" class="sidebar-link">Electron</a><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;tauri" class="sidebar-link">Tauri</a><!--/wc--></li><!--/wr--></ul></details><!--/wc--><!--wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;serverless-architecture" class="sidebar-link">Service-worker rendering</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--wi--><div class="sidebar-group"><div class="sidebar-title">Reference</div><ul class="sidebar-items"><!--wr--><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference" class="sidebar-link">Overview</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;examples" class="sidebar-link">Examples</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;benchmarks" class="sidebar-link">Benchmarks</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;cli" class="sidebar-link">CLI</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;best-practices" class="sidebar-link">Best practices</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;plugins" class="sidebar-link">Plugins</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;reference&#x2F;webui-press" class="sidebar-link">WebUI Press</a><!--/wc--><!--/wc--></li><!--wi--><li><!--wc--><!--/wc--><!--wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;ai" class="sidebar-link">AI authoring reference</a><!--/wc--><!--/wc--></li><!--/wr--></ul></div><!--/wr--></nav></template></docs-sidebar-navigation></aside><main class="main-content" id="main-content" tabindex="-1"><!--wc--><div class="mobile-page-context" aria-label="Current location"><span>Build</span><span aria-hidden="true">/</span><strong>Node.js and Bun</strong></div><!--/wc--><docs-outline path="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;"><aside class="toc-rail"><nav class="outline-desktop" aria-label="On this page"><h2>On this page</h2><ol><!--wr--><!--wi--><!--wc--><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#installation">Installation</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#choose-an-entry-point">Choose an entry point</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#scaffold-an-application">Scaffold an application</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#examples">Examples</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#api-reference">API Reference</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#renderoptions">RenderOptions</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#protocoloptions">ProtocolOptions</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#single-compilation-builds">Single-compilation builds</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#programmatic-aot-js-ssr-codegen">Programmatic AOT JS SSR codegen</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#generated-client-es-modules-default-for-plugin-webui">Generated client ES modules (default for plugin: &#x27;webui&#x27; )</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#build-time-capability-verification">Build-time capability verification</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#client-runtime-capabilities-and-11-migration-equivalents">Client runtime capabilities and 1:1 migration equivalents</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#route-and-lazy-pack-chunk-grouping">Route and lazy-pack chunk grouping</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#exact-proof-from-an-external-bundler">Exact proof from an external bundler</a></li><!--/wc--><!--wi--><!--wc--><li data-level="4"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#example-with-esbuild">Example with esbuild</a></li><!--/wc--><!--wi--><!--wc--><li data-level="4"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#call-site-pattern-for-rspack">Call-site pattern for Rspack</a></li><!--/wc--><!--wi--><!--wc--><li data-level="4"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#input-contract-notes">Input contract notes</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#lazy-regions-asset-base">Lazy regions &amp; asset base</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#bundler-public-path">Bundler public path</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#compression-and-static-caching">Compression and static caching</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#express-configuration">Express configuration</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#immutable-caching-for-hashed-cssfiles">Immutable caching for hashed cssFiles</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#reusing-protocol">Reusing Protocol</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#reusing-immutable-state">Reusing immutable state</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#buildoptions">BuildOptions</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#buildstats">BuildStats</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#progressive-streaming">Progressive Streaming</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#streamingsession">StreamingSession</a></li><!--/wc--><!--/wr--></ol></nav><details class="outline-mobile"><summary>On this page</summary><nav aria-label="On this page"><ol><!--wr--><!--wi--><!--wc--><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#installation">Installation</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#choose-an-entry-point">Choose an entry point</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#scaffold-an-application">Scaffold an application</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#examples">Examples</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#api-reference">API Reference</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#renderoptions">RenderOptions</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#protocoloptions">ProtocolOptions</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#single-compilation-builds">Single-compilation builds</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#programmatic-aot-js-ssr-codegen">Programmatic AOT JS SSR codegen</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#generated-client-es-modules-default-for-plugin-webui">Generated client ES modules (default for plugin: &#x27;webui&#x27; )</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#build-time-capability-verification">Build-time capability verification</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#client-runtime-capabilities-and-11-migration-equivalents">Client runtime capabilities and 1:1 migration equivalents</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#route-and-lazy-pack-chunk-grouping">Route and lazy-pack chunk grouping</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#exact-proof-from-an-external-bundler">Exact proof from an external bundler</a></li><!--/wc--><!--wi--><!--wc--><li data-level="4"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#example-with-esbuild">Example with esbuild</a></li><!--/wc--><!--wi--><!--wc--><li data-level="4"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#call-site-pattern-for-rspack">Call-site pattern for Rspack</a></li><!--/wc--><!--wi--><!--wc--><li data-level="4"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#input-contract-notes">Input contract notes</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#lazy-regions-asset-base">Lazy regions &amp; asset base</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#bundler-public-path">Bundler public path</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#compression-and-static-caching">Compression and static caching</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#express-configuration">Express configuration</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#immutable-caching-for-hashed-cssfiles">Immutable caching for hashed cssFiles</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#reusing-protocol">Reusing Protocol</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#reusing-immutable-state">Reusing immutable state</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#buildoptions">BuildOptions</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#buildstats">BuildStats</a></li><!--/wc--><!--wi--><!--wc--><li data-level="2"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#progressive-streaming">Progressive Streaming</a></li><!--/wc--><!--wi--><!--wc--><li data-level="3"><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;node&#x2F;#streamingsession">StreamingSession</a></li><!--/wc--><!--/wr--></ol></nav></details></aside></docs-outline><article class="doc-content"><p><a id="webui-native-node-module-handler"></a><a id="nodejs-bun-and-deno"></a></p><h1 id="nodejs-and-bun">Node.js and Bun <a class="header-anchor" href="/webui/build/integrations/node/#nodejs-and-bun" aria-label="Link to Node.js and Bun">#</a></h1><p><code>@microsoft/webui</code> exposes the Rust renderer through a platform-specific native
+addon for Node.js and Bun. Load <code>protocol.bin</code> once, reuse the <code>Protocol</code>,
+and pass JSON state for each render. Buffered output is a UTF-8 <code>Buffer</code>.</p><h2 id="installation">Installation <a class="header-anchor" href="/webui/build/integrations/node/#installation" aria-label="Link to Installation">#</a></h2><webui-press-tabs sync="package-manager" storage="local"><template shadowrootmode="open"><link rel="stylesheet" href="webui-press-tabs.css" data-webui-resource="webui-press-tabs" data-webui-strategy="link"><div class="tabs-container"><div class="tab-bar"><slot name="tab"></slot></div><div class="tab-panels"><slot></slot></div></div></template><webui-press-tab slot="tab" value="npm" active><template shadowrootmode="open"><link rel="stylesheet" href="webui-press-tab.css" data-webui-resource="webui-press-tab" data-webui-strategy="link"><button class="tab-btn"><slot></slot></button></template>npm</webui-press-tab><webui-press-tab slot="tab" value="pnpm"><template shadowrootmode="open"><link rel="stylesheet" href="webui-press-tab.css" data-webui-resource="webui-press-tab" data-webui-strategy="link"><button class="tab-btn"><slot></slot></button></template>pnpm</webui-press-tab><webui-press-tab slot="tab" value="yarn"><template shadowrootmode="open"><link rel="stylesheet" href="webui-press-tab.css" data-webui-resource="webui-press-tab" data-webui-strategy="link"><button class="tab-btn"><slot></slot></button></template>Yarn</webui-press-tab><webui-press-tab slot="tab" value="bun"><template shadowrootmode="open"><link rel="stylesheet" href="webui-press-tab.css" data-webui-resource="webui-press-tab" data-webui-strategy="link"><button class="tab-btn"><slot></slot></button></template>Bun</webui-press-tab><webui-press-tab-panel active><template shadowrootmode="open"><link rel="stylesheet" href="webui-press-tab-panel.css" data-webui-resource="webui-press-tab-panel" data-webui-strategy="link"><div class="panel"><slot></slot></div></template><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>npm install @microsoft/webui
+</code></pre></code-block></webui-press-tab-panel><webui-press-tab-panel><template shadowrootmode="open"><link rel="stylesheet" href="webui-press-tab-panel.css" data-webui-resource="webui-press-tab-panel" data-webui-strategy="link"><div class="panel"><slot></slot></div></template><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>pnpm add @microsoft/webui
+</code></pre></code-block></webui-press-tab-panel><webui-press-tab-panel><template shadowrootmode="open"><link rel="stylesheet" href="webui-press-tab-panel.css" data-webui-resource="webui-press-tab-panel" data-webui-strategy="link"><div class="panel"><slot></slot></div></template><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>yarn add @microsoft/webui
+</code></pre></code-block></webui-press-tab-panel><webui-press-tab-panel><template shadowrootmode="open"><link rel="stylesheet" href="webui-press-tab-panel.css" data-webui-resource="webui-press-tab-panel" data-webui-strategy="link"><div class="panel"><slot></slot></div></template><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>bun add @microsoft/webui
+</code></pre></code-block></webui-press-tab-panel></webui-press-tabs><p>Keep optional dependencies enabled so your manager can install the matching native
+package. This API needs native-addon support; it is not a browser or
+JavaScript-only edge-runtime package. For zero-addon JavaScript runtimes (Node.js,
+Bun, and Cloudflare Workers) or direct JS-object rendering without
+<code>JSON.stringify</code> state crossing, pass <code>--emit-js-ssr</code> to <code>webui build</code> to emit a
+self-contained ESM module (<code>protocol.ssr.mjs</code> and <code>protocol.ssr.d.mts</code>) directly
+from the compiled protocol IR:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123;
+  render,
+  renderToBytes,
+  renderStreaming,
+  streamResponse,
+  renderPartial,
+&#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">./dist/protocol.ssr.mjs</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">const</span> html <span class="hl-keyword">=</span> render(&#123; title: <span class="hl-string">'</span><span class="hl-string">Home</span><span class="hl-string">'</span>, items &#125;, &#123; requestPath: <span class="hl-string">'</span><span class="hl-string">/items</span><span class="hl-string">'</span> &#125;);
+</code></pre></code-block><p>The generated module uses no <code>eval</code> or <code>new Function()</code>, has zero external
+runtime dependencies, and matches the Rust handler on buffered renders and
+partials (and progressive streaming except for <code>stateRef</code>/<code>stateDelta</code> checkpoint
+modes, which are native-only). Protocols using <code>&lt;if lazy&gt;</code> or virtualized <code>&lt;for&gt;</code>
+repeats are rejected by <code>--emit-js-ssr</code> before outputs are written; omit the
+flag and use native <code>Protocol</code> SSR for those templates. Custom Node build
+scripts can also emit <code>.ssr.mjs</code> and <code>.ssr.d.mts</code> programmatically via
+<code>build(&#123; appDir, emitJsSsr: true &#125;)</code>, <code>prepared.finish(&#123; emitJsSsr: true &#125;)</code>, or
+<code>emitJsSsr(protocolBytes, options?)</code> from <code>@microsoft/webui/build.js</code> (see
+<a href="/webui/build/integrations/node/#programmatic-aot-js-ssr-codegen">Programmatic AOT JS SSR codegen</a> and the
+<a href="/webui/reference/cli/#webui-build">build CLI reference</a>).</p><h3 id="choose-an-entry-point">Choose an entry point <a class="header-anchor" href="/webui/build/integrations/node/#choose-an-entry-point" aria-label="Link to Choose an entry point">#</a></h3><p>One npm package ships both native addons. Import runtime APIs (<code>Protocol</code>,
+streaming, and <code>inspect</code>) from <code>@microsoft/webui</code>. Import compiler and
+verification APIs (<code>build</code>, <code>prepareBuild</code>, <code>emitJsSsr</code>, <code>compileProjection</code>,
+<code>verifyRuntimeCapabilities</code>, <code>assertClientCapabilities</code>, <code>createRuntimeDefines</code>,
+<code>createManualChunks</code>, <code>createAdvancedChunks</code>, <code>createViteConfig</code>,
+<code>createRolldownOptions</code>, and <code>createEsbuildOptions</code>) from
+<code>@microsoft/webui/build.js</code>; the root does not export them. Bundler configs that
+consume a pre-generated <code>--metafile</code> JSON can import <code>createManualChunks</code>,
+<code>createAdvancedChunks</code>, <code>createRuntimeDefines</code>, <code>createViteConfig</code>,
+<code>createRolldownOptions</code>, and <code>createEsbuildOptions</code> directly from
+<code>@microsoft/webui/chunks.js</code> without loading any native addon.</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; Protocol &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; build, type BuildOptions &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui/build.js</span><span class="hl-string">'</span>;
+</code></pre></code-block><p>Each entry loads only its own native addon when its API is used. A server that
+loads prebuilt protocols does not load the compiler addon. Compiler types,
+including <code>BuildOptions</code>, <code>BuildResult</code>, <code>PreparedBuild</code>, and
+the <code>Client*</code> bundling/projection types, also come from <code>/build.js</code>; runtime
+types come from the root.</p><p>For source builds or custom artifact locations, <code>WEBUI_ADDON_PATH</code> selects the
+runtime addon (<code>libwebui_node.dylib</code>, <code>libwebui_node.so</code>, or <code>webui_node.dll</code>).
+<code>WEBUI_BUILD_ADDON_PATH</code> independently selects the compiler variant. Source
+builds use the same library filename in a separate <code>target/node-build</code> root;
+packaged addons are named <code>webui.node</code> and <code>webui-build.node</code>.
+Loading errors are reported by the selected API.
+The <code>webui</code> CLI is installed from the same package as before.</p><h2 id="scaffold-an-application">Scaffold an application <a class="header-anchor" href="/webui/build/integrations/node/#scaffold-an-application" aria-label="Link to Scaffold an application">#</a></h2><p>Node and Bun hosts use native frontend tooling:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>webui init my-app --server node --no-interactive
+cd my-app
+npm install
+webui app check
+webui app dev
+</code></pre></code-block><p>For Bun, select <code>--server bun</code> and restore with <code>bun install</code>. Native Bun
+defaults to Bun for runtime package restoration; native Node defaults to npm.
+<code>--package-manager</code> can override that choice.</p><p>Install the matching <a href="/webui/start/installation#native-toolchain">native toolchain</a>
+separately. Browser bundling and TypeScript checking use native tools, not
+Node/esbuild build scripts. These hosts still require their server runtime,
+the native addon, a root runtime <code>package.json</code>, and <code>server/http.mjs</code>.
+Application templates and browser sources live in <code>web/</code>; <code>webui.toml</code>
+selects the host. There is no <code>scripts/</code> build orchestration.</p><p>Use <code>webui app build</code> then <code>webui app start</code> for production. <code>webui app build</code>
+automatically verifies bundled client runtime capabilities against the compiled
+protocol. Start verifies the recorded host entry and protocol and does not
+restore packages or compile. Serve only <code>dist/public/</code> as static files. See
+<a href="/webui/reference/cli/#webui-app">app commands</a>.</p><h2 id="examples">Examples <a class="header-anchor" href="/webui/build/integrations/node/#examples" aria-label="Link to Examples">#</a></h2><webui-press-tabs><template shadowrootmode="open"><link rel="stylesheet" href="webui-press-tabs.css" data-webui-resource="webui-press-tabs" data-webui-strategy="link"><div class="tabs-container"><div class="tab-bar"><slot name="tab"></slot></div><div class="tab-panels"><slot></slot></div></div></template><webui-press-tab slot="tab" active><template shadowrootmode="open"><link rel="stylesheet" href="webui-press-tab.css" data-webui-resource="webui-press-tab" data-webui-strategy="link"><button class="tab-btn"><slot></slot></button></template>Node.js</webui-press-tab><webui-press-tab slot="tab"><template shadowrootmode="open"><link rel="stylesheet" href="webui-press-tab.css" data-webui-resource="webui-press-tab" data-webui-strategy="link"><button class="tab-btn"><slot></slot></button></template>Bun</webui-press-tab><webui-press-tab-panel active><template shadowrootmode="open"><link rel="stylesheet" href="webui-press-tab-panel.css" data-webui-resource="webui-press-tab-panel" data-webui-strategy="link"><div class="panel"><slot></slot></div></template><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; createServer &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">node:http</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; readFileSync &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">node:fs</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; Protocol &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">const</span> protocol <span class="hl-keyword">=</span> <span class="hl-keyword">new</span> Protocol(
+  readFileSync(<span class="hl-string">'</span><span class="hl-string">./dist/protocol.bin</span><span class="hl-string">'</span>),
+  &#123; plugin: <span class="hl-string">'</span><span class="hl-string">webui</span><span class="hl-string">'</span> &#125;,
+);
+
+<span class="hl-keyword">const</span> server <span class="hl-keyword">=</span> createServer((req, res) <span class="hl-keyword">=&gt;</span> &#123;
+  res.writeHead(<span class="hl-property">200</span>, &#123; <span class="hl-string">'</span><span class="hl-string">Content-Type</span><span class="hl-string">'</span>: <span class="hl-string">'</span><span class="hl-string">text/html</span><span class="hl-string">'</span> &#125;);
+  protocol.renderStream(
+    &#123; title: <span class="hl-string">'</span><span class="hl-string">Home</span><span class="hl-string">'</span> &#125;,
+    (chunk) <span class="hl-keyword">=&gt;</span> res.<span class="hl-property">write</span>(chunk),
+    &#123; entry: <span class="hl-string">'</span><span class="hl-string">index.html</span><span class="hl-string">'</span>, requestPath: req.url &#125;,
+  );
+  res.end();
+&#125;);
+
+server.listen(<span class="hl-property">3000</span>);
+</code></pre></code-block></webui-press-tab-panel><webui-press-tab-panel><template shadowrootmode="open"><link rel="stylesheet" href="webui-press-tab-panel.css" data-webui-resource="webui-press-tab-panel" data-webui-strategy="link"><div class="panel"><slot></slot></div></template><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; Protocol &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">const</span> protocol <span class="hl-keyword">=</span> Bun.file(<span class="hl-string">'</span><span class="hl-string">./dist/protocol.bin</span><span class="hl-string">'</span>);
+<span class="hl-keyword">const</span> protocolData <span class="hl-keyword">=</span> <span class="hl-property">Buffer</span>.from(await protocol.arrayBuffer());
+<span class="hl-keyword">const</span> runtimeProtocol <span class="hl-keyword">=</span> <span class="hl-keyword">new</span> Protocol(protocolData);
+
+Bun.serve(&#123;
+  port: <span class="hl-property">3000</span>,
+  <span class="hl-attr">fetch</span>(req) &#123;
+    <span class="hl-keyword">const</span> url <span class="hl-keyword">=</span> <span class="hl-keyword">new</span> URL(req.url);
+    <span class="hl-keyword">const</span> html <span class="hl-keyword">=</span> runtimeProtocol.render(&#123; title: <span class="hl-string">'</span><span class="hl-string">Home</span><span class="hl-string">'</span> &#125;, &#123;
+      entry: <span class="hl-string">'</span><span class="hl-string">index.html</span><span class="hl-string">'</span>,
+      requestPath: url.pathname,
+    &#125;);
+    <span class="hl-keyword">return</span> <span class="hl-keyword">new</span> Response(html, &#123;
+      headers: &#123; <span class="hl-string">'</span><span class="hl-string">Content-Type</span><span class="hl-string">'</span>: <span class="hl-string">'</span><span class="hl-string">text/html</span><span class="hl-string">'</span> &#125;,
+    &#125;);
+  &#125;,
+&#125;);
+</code></pre></code-block></webui-press-tab-panel></webui-press-tabs><h2 id="api-reference">API Reference <a class="header-anchor" href="/webui/build/integrations/node/#api-reference" aria-label="Link to API Reference">#</a></h2><table><thead><tr><th>API</th><th>Description</th></tr></thead><tbody><tr><td><code>new Protocol(protocol, options?)</code></td><td>Decode and index protocol bytes once and bind the selected plugin</td></tr><tr><td><code>Protocol.fromShell(shellBytes, options?)</code></td><td>Load an opt-in route-split <code>shell.&lt;hash&gt;.bin</code> protocol for on-demand shard loading (<code>prepareShardRoute</code>, <code>loadShard</code>, <code>evictShard</code>, <code>loadedShards</code>, <code>setMaxLoadedShards</code>, <code>isSharded</code>, <code>buildId</code>); call <code>route.free()</code> / <code>route.release()</code> (or <code>using route = ...</code>) on each <code>PreparedShardRoute</code> to release shard reservations deterministically</td></tr><tr><td><code>protocol.render(state, options?)</code></td><td>Render into a UTF-8 <code>Buffer</code> for direct HTTP writes</td></tr><tr><td><code>protocol.prepareState(state)</code></td><td>Parse an immutable, process-local native state snapshot once</td></tr><tr><td><code>protocol.renderPrepared(state, options?)</code></td><td>Render a prepared snapshot without serializing or parsing it again</td></tr><tr><td><code>protocol.renderPreparedWithPatch(state, patch, options?)</code></td><td>Render a prepared snapshot overlaid with a small per-request top-level JSON patch without re-serializing or re-parsing the base snapshot</td></tr><tr><td><code>protocol.renderStream(state, onChunk, options?)</code></td><td>Render buffered-mode HTML with callbacks coalesced around a 16 KiB target before crossing into JavaScript</td></tr><tr><td><code>protocol.renderStreaming(state, onChunk, options?)</code></td><td>Render a one-shot <a href="/webui/build/integrations/node/#progressive-streaming">progressive streaming</a> HTML response synchronously, committing every <code>&lt;boundary&gt;</code> inline as <code>"final"</code> and invoking <code>onChunk</code> with UTF-8 <code>Buffer</code> chunks at boundary checkpoints and terminal</td></tr><tr><td><code>protocol.streamResponse(options?)</code></td><td>Open a host-driven <a href="/webui/build/integrations/node/#progressive-streaming">progressive streaming session</a> that returns one <code>Buffer</code> per host call</td></tr><tr><td><code>protocol.renderPartial(state, entry, requestPath, inventory)</code></td><td>Produce a complete partial-navigation JSON response for the client router</td></tr><tr><td><code>protocol.tokens()</code></td><td>Return CSS token names in build order</td></tr><tr><td><code>inspect(protocol)</code></td><td>Convert protocol to JSON for debugging</td></tr><tr><td><code>partialContentType(accept, options?)</code></td><td>Negotiate partial-navigation <code>Content-Type</code> (<code>application/json</code> when accepted for buffered partials; <code>application/x-ndjson</code> when <code>&#123; streaming: true &#125;</code> and accepted)</td></tr><tr><td><code>acceptsPartial(accept, options?)</code></td><td>Return <code>true</code> when an <code>Accept</code> header accepts a partial response over HTML</td></tr><tr><td><code>createCompressionFilter(fallback?)</code></td><td>Wrap Express <code>compression.filter</code> so <code>application/x-ndjson</code> is compressed alongside standard compressible types</td></tr><tr><td><code>isCompressibleContentType(contentType)</code></td><td>Return <code>true</code> for compressible text, JSON, NDJSON, JS, CSS, SVG, XML, and WASM types</td></tr><tr><td><code>isImmutableAssetPath(assetPath, options?)</code></td><td>Return <code>true</code> for compiler-owned hashed <code>.webui.css</code> / <code>.webui.js</code> chunks or trusted build-emitted <code>immutableAssets</code></td></tr><tr><td><code>createImmutableCacheHeaders(options?)</code></td><td>Create an <code>express.static</code> <code>setHeaders</code> callback pre-bound with trusted <code>immutableAssets</code> and optional <code>root</code> directory</td></tr><tr><td><code>setImmutableCacheHeaders(res, assetPath)</code></td><td>Set <code>Cache-Control: public, max-age=31536000, immutable</code> on compiler-owned immutable WebUI assets; plugs into <code>express.static(&#123; setHeaders &#125;)</code></td></tr><tr><td><code>PARTIAL_JSON_CONTENT_TYPE</code>, <code>PARTIAL_NDJSON_CONTENT_TYPE</code>, <code>IMMUTABLE_CACHE_CONTROL</code></td><td>Canonical header constants for partial responses and immutable static assets</td></tr></tbody></table><p>Compiler and bundler-helper APIs from <code>@microsoft/webui/build.js</code> (with chunk helpers also exported standalone from <code>@microsoft/webui/chunks.js</code>):</p><table><thead><tr><th>API</th><th>Description</th></tr></thead><tbody><tr><td><code>build(options)</code></td><td>Build templates into a protocol and (for <code>plugin: "webui"</code>) generated client ES modules. Returns <code>&#123; protocol, protocolShards?, cssFiles, cssManifest, componentAssetFiles, lazyPackFiles, lazyScriptsModule?, chunkGroups, runtimeFeatures, requiredCapabilities, jsSsr?, jsSsrDeclaration?, jsClientEntry?, jsClientRoutesEntry?, jsClientRouteModules?, jsClientFiles?, metafile?, warnings, stats &#125;</code></td></tr><tr><td><code>prepareBuild(options)</code></td><td>Compile once before client bundling; returns a single-use <code>PreparedBuild</code> with <code>cssManifest</code>, <code>chunkGroups</code>, <code>runtimeFeatures</code>, <code>requiredCapabilities</code>, <code>lazyScriptsModule</code>, pre-projection <code>lazyPackFiles</code>, and generated client modules</td></tr><tr><td><code>emitJsSsr(protocolBytes, options?)</code></td><td>Compile <code>protocol.bin</code> bytes (<code>Uint8Array</code> or <code>Buffer</code>) into <code>&#123; code, declaration &#125;</code> (<code>.ssr.mjs</code> and <code>.ssr.d.mts</code>)</td></tr><tr><td><code>verifyRuntimeCapabilities(built, options)</code></td><td>Verify client bundle evidence (<code>&#123; metafile &#125;</code>, <code>&#123; modules &#125;</code>, or <code>&#123; sources &#125;</code>, plus optional <code>&#123; checkRuntime, checkHydrate, checkStreaming &#125;</code>; <code>&#123; checkHydrate: false &#125;</code> opts out when building a client-only bundle with <code>&#123; hydrate: false &#125;</code>) against <code>built.requiredCapabilities</code> without throwing</td></tr><tr><td><code>assertClientCapabilities(built, options)</code></td><td>Verify client bundle evidence against <code>built.requiredCapabilities</code> (accepting the same options including <code>&#123; checkHydrate: false &#125;</code>) and throw an actionable error if any required capability or hydration support is missing</td></tr><tr><td><code>compileProjection(input)</code></td><td>Generate a validated manifest from captured external bundle evidence</td></tr><tr><td><code>createRuntimeDefines(input?, overrides?)</code></td><td>Build production bundler defines (<code>__WEBUI_DEV__</code> and protocol-derived runtime pruning defines) from a <code>PreparedBuild</code>, <code>BuildResult</code>, or metafile</td></tr><tr><td><code>createEsbuildOptions(input?, options?)</code></td><td>Build an esbuild options fragment with auto-wired <code>createRuntimeDefines()</code> (<code>&#123; defines: false &#125;</code> opts out)</td></tr><tr><td><code>createRolldownOptions(input, options?)</code></td><td>Build a Rolldown options fragment combining auto-wired <code>transform.define</code> (<code>createRuntimeDefines()</code>) and <code>output.codeSplitting</code> (<code>createAdvancedChunks()</code>)</td></tr><tr><td><code>createViteConfig(input, options?)</code></td><td>Build a Vite config fragment combining auto-wired <code>createRuntimeDefines()</code> with Rollup <code>manualChunks</code> (or Rolldown <code>codeSplitting</code> when <code>bundler: "rolldown"</code>)</td></tr><tr><td><code>createManualChunks(input, options?)</code></td><td>Create a Rollup / Vite <code>output.manualChunks</code> function from WebUI <code>chunkGroups</code> without crossing <code>&lt;if lazy&gt;</code> boundaries</td></tr><tr><td><code>createAdvancedChunks(input, options?)</code></td><td>Create a Rolldown / Vite 8 <code>output.codeSplitting</code> (or <code>output.advancedChunks</code>) config from WebUI <code>chunkGroups</code></td></tr></tbody></table><h3 id="renderoptions">RenderOptions <a class="header-anchor" href="/webui/build/integrations/node/#renderoptions" aria-label="Link to RenderOptions">#</a></h3><table><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>entry</code></td><td><code>string</code></td><td><code>"index.html"</code></td><td>Fragment ID to start rendering from</td></tr><tr><td><code>requestPath</code></td><td><code>string</code></td><td><code>"/"</code></td><td>URL path to match routes against</td></tr><tr><td><code>nonce</code></td><td><code>string</code></td><td>-</td><td>CSP nonce written onto framework <code>&lt;script&gt;</code> and <code>&lt;style&gt;</code> elements</td></tr><tr><td><code>headInject</code></td><td><code>string</code></td><td>-</td><td>Raw HTML injected immediately before <code>&lt;/head&gt;</code></td></tr><tr><td><code>bodyInject</code></td><td><code>string</code></td><td>-</td><td>Raw HTML injected immediately before <code>&lt;/body&gt;</code></td></tr><tr><td><code>styleInventory</code></td><td><code>string</code></td><td>-</td><td>Client style resource inventory (<code>"&lt;buildId&gt;:&lt;hex&gt;"</code> or <code>"&lt;hex&gt;"</code>) omitting <code>componentStyles</code> resources already registered in the current document. Responses rendered with <code>styleInventory</code> depend on per-client state and must use <code>Cache-Control: private</code> / <code>no-store</code> (or <code>Vary</code> on the header/cookie carrying it) so shared caches never serve warm HTML to cold clients; never pass <code>styleInventory</code> across a fresh full-page navigation from HTTP-cached <code>.css</code> files alone, because <code>link</code>, <code>style</code>, and <code>module</code> strategies still need <code>componentStyles</code> resource entries registered in the new <code>Document</code></td></tr><tr><td><code>state</code> accepts a JavaScript object (auto-serialized), a pre-stringified JSON</td><td></td><td></td><td></td></tr><tr><td>string, or a UTF-8 <code>Buffer</code> / <code>Uint8Array</code> (borrowed zero-copy across N-API into</td><td></td><td></td><td></td></tr><tr><td>a flat JSON tape).</td><td></td><td></td><td></td></tr></tbody></table><h3 id="protocoloptions">ProtocolOptions <a class="header-anchor" href="/webui/build/integrations/node/#protocoloptions" aria-label="Link to ProtocolOptions">#</a></h3><table><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>plugin</code></td><td><code>string</code></td><td>-</td><td>Handler plugin bound for the lifetime of the protocol</td></tr></tbody></table><h2 id="single-compilation-builds">Single-compilation builds <a class="header-anchor" href="/webui/build/integrations/node/#single-compilation-builds" aria-label="Link to Single-compilation builds">#</a></h2><p>When your client imports generated lazy or component modules, retain one
+compilation across bundling. Call <code>writeModules()</code> before running your
+bundler and <code>finish()</code> afterward. Automatic source projection does not
+require a manifest:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; prepareBuild &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui/build.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; writeFileSync &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">node:fs</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">const</span> prepared <span class="hl-keyword">=</span> prepareBuild(&#123;
+  appDir: <span class="hl-string">'</span><span class="hl-string">./src</span><span class="hl-string">'</span>, plugin: <span class="hl-string">'</span><span class="hl-string">webui</span><span class="hl-string">'</span>, modulesOut: <span class="hl-string">'</span><span class="hl-string">./.webui</span><span class="hl-string">'</span>,
+&#125;);
+prepared.writeModules();
+<span class="hl-comment">//</span><span class="hl-comment"> Run your browser bundler and publish its outputs to dist.
+</span><span class="hl-keyword">const</span> result <span class="hl-keyword">=</span> prepared.finish();
+writeFileSync(<span class="hl-string">'</span><span class="hl-string">./dist/protocol.bin</span><span class="hl-string">'</span>, result.protocol);
+</code></pre></code-block><p>Publish <code>result.cssFiles</code> and <code>result.lazyPackFiles</code> with the protocol as
+described below. <code>writeModules()</code> uses <code>modulesOut</code>, or <code>appDir</code> when omitted,
+preserving unchanged generated files and publishing dependencies before their
+entry modules. For virtual bundler inputs, read <code>componentAssetFiles</code> and
+<code>lazyScriptsModule</code> instead. <code>lazyPackFiles</code> also exposes the prepared payloads;
+requested compression measurements are available in the final result.</p><p><code>prepareBuild()</code> accepts <code>BuildOptions</code>. <code>finish()</code> accepts
+<code>projectionManifests</code>, <code>projectionManifestObjects</code>, and <code>emitJsSsr</code> (emitting
+<code>result.jsSsr</code> and <code>result.jsSsrDeclaration</code> directly from the retained
+protocol), merged with any supplied during preparation. Omitting projection
+manifests uses automatic source projection with the WebUI plugin. Supplied proof
+is checked for matching hashes and scripted-component coverage before
+finalization.
+The retained templates/CSS are a snapshot: start a new preparation when editing
+them. A <code>finish()</code> attempt consumes the handle, even if manifest validation
+fails; subsequent methods or getters throw. Native retained data is released
+when consumed, or when an abandoned handle is garbage-collected.
+<code>stats.durationMs</code> counts WebUI preparation and finalization, not time spent
+in your client bundler.</p><h2 id="programmatic-aot-js-ssr-codegen">Programmatic AOT JS SSR codegen <a class="header-anchor" href="/webui/build/integrations/node/#programmatic-aot-js-ssr-codegen" aria-label="Link to Programmatic AOT JS SSR codegen">#</a></h2><p>Custom Node build pipelines can generate the zero-addon ESM SSR module
+(<code>.ssr.mjs</code>) and its static TypeScript declaration (<code>.ssr.d.mts</code>) directly from
+<code>@microsoft/webui/build.js</code>:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; build, emitJsSsr, assertClientCapabilities &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui/build.js</span><span class="hl-string">'</span>;
+
+<span class="hl-comment">//</span><span class="hl-comment"> Option A: emit directly during build() without re-decoding protocol.bin
+</span><span class="hl-keyword">const</span> built <span class="hl-keyword">=</span> build(&#123; appDir: <span class="hl-string">'</span><span class="hl-string">./src</span><span class="hl-string">'</span>, plugin: <span class="hl-string">'</span><span class="hl-string">webui</span><span class="hl-string">'</span>, emitJsSsr: <span class="hl-property">true</span> &#125;);
+<span class="hl-comment">//</span><span class="hl-comment"> built.jsSsr, built.jsSsrDeclaration, built.requiredCapabilities
+</span>
+<span class="hl-comment">//</span><span class="hl-comment"> Option B: emit from existing protocol.bin bytes
+</span><span class="hl-keyword">const</span> &#123; code, declaration &#125; <span class="hl-keyword">=</span> emitJsSsr(built.protocol, &#123;
+  plugin: <span class="hl-string">'</span><span class="hl-string">webui</span><span class="hl-string">'</span>,
+  defaultEntry: <span class="hl-string">'</span><span class="hl-string">index.html</span><span class="hl-string">'</span>,
+&#125;);
+</code></pre></code-block><ul><li><strong>Integrated emission (<code>emitJsSsr: true</code>):</strong> Pass <code>emitJsSsr: true</code> to
+<code>build(&#123; appDir, emitJsSsr: true &#125;)</code> or <code>prepared.finish(&#123; emitJsSsr: true &#125;)</code>
+to generate <code>result.jsSsr</code> (the ESM <code>.ssr.mjs</code> source string) and
+<code>result.jsSsrDeclaration</code> (the <code>.ssr.d.mts</code> TypeScript declaration string)
+directly from the in-memory compiled protocol without re-decoding
+<code>protocol.bin</code>.</li><li><strong>Standalone emission (<code>emitJsSsr(protocolBytes, options?)</code>):</strong> Accepts any
+<code>Uint8Array</code> or <code>Buffer</code> of compiled <code>protocol.bin</code> bytes plus optional
+<code>&#123; plugin?: 'webui' | 'none' | null, defaultEntry?: string &#125;</code> (defaults:
+<code>plugin: 'webui'</code>, <code>defaultEntry: 'index.html'</code>) and returns
+<code>&#123; code, declaration &#125;</code>.</li><li>Supported for plain SSR (<code>plugin: 'none'</code> / <code>null</code>) and <code>plugin: 'webui'</code>.
+Protocols using <code>&lt;if lazy&gt;</code> or virtualized <code>&lt;for&gt;</code> repeats are rejected; use
+native <code>Protocol</code> SSR for those templates.</li></ul><h2 id="generated-client-es-modules-default-for-plugin-webui">Generated client ES modules (default for <code>plugin: 'webui'</code>) <a class="header-anchor" href="/webui/build/integrations/node/#generated-client-es-modules-default-for-plugin-webui" aria-label="Link to Generated client ES modules (default for plugin: 'webui')">#</a></h2><p>For <code>plugin: 'webui'</code>, <code>build()</code> and <code>prepareBuild()</code> compile component
+templates, <code>&lt;if&gt;</code>, <code>&lt;if lazy&gt;</code>, <code>&lt;for&gt;</code>, and routes into code-splittable,
+strict CSP and Trusted Types compatible ES modules:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; build &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui/build.js</span><span class="hl-string">'</span>;
+
+<span class="hl-comment">//</span><span class="hl-comment"> Emitted by default during build() (and prepareBuild() / finish())
+</span><span class="hl-keyword">const</span> built <span class="hl-keyword">=</span> build(&#123; appDir: <span class="hl-string">'</span><span class="hl-string">./src</span><span class="hl-string">'</span>, plugin: <span class="hl-string">'</span><span class="hl-string">webui</span><span class="hl-string">'</span> &#125;);
+<span class="hl-comment">//</span><span class="hl-comment"> built.jsClientEntry        -&gt; "aot/entry.client.mjs"
+</span><span class="hl-comment">//</span><span class="hl-comment"> built.jsClientRoutesEntry  -&gt; "aot/routes.client.mjs" (present when &lt;route&gt; is used)
+</span><span class="hl-comment">//</span><span class="hl-comment"> built.jsClientRouteModules -&gt; &#123; "/mail/:folderId": ["aot/routes/..."], ... &#125; (ordered, deduplicated route modules for modulepreload wiring)
+</span><span class="hl-comment">//</span><span class="hl-comment"> built.jsClientFiles        -&gt; Record&lt;relativePath, content&gt;
+</span></code></pre></code-block><p>Import <code>WebUIElement</code>, <code>observable</code>, <code>attr</code>, <code>flush</code>, <code>getSSRState</code>, and
+<code>retainSSRState</code> directly from <code>@microsoft/webui-framework</code>, and start the
+runtime from <code>@microsoft/webui-framework/runtime.js</code> by passing
+<code>registerAotClient</code> from <code>aot/entry.client.mjs</code> (and for routed apps, pass
+<code>loadRouteAotClient</code> from <code>aot/routes.client.mjs</code> to <code>router.start()</code>):</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; startRuntime &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/runtime.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; staticHosts &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/static-hosts.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; renderCompletion &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/render-completion.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; linkStyles &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/styles/link.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; registerAotClient &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">./aot/entry.client.mjs</span><span class="hl-string">'</span>;
+<span class="hl-comment">//</span><span class="hl-comment"> For routed apps (when built.jsClientRoutesEntry is emitted), also import:
+</span><span class="hl-comment">//</span><span class="hl-comment"> import &#123; loadRouteAotClient &#125; from './aot/routes.client.mjs';
+</span><span class="hl-keyword">import</span> <span class="hl-string">'</span><span class="hl-string">./my-app.ts</span><span class="hl-string">'</span>;
+
+<span class="hl-comment">//</span><span class="hl-comment"> Routed apps: pass `aotRoutes: loadRouteAotClient` to `router.start(...)`,
+</span><span class="hl-comment">//</span><span class="hl-comment"> or call `await loadRouteAotClient(location.pathname)` before starting.
+</span>
+<span class="hl-comment">//</span><span class="hl-comment"> Pass `client: registerAotClient`, the stylesheet installer matching your build's `css` strategy,
+</span><span class="hl-comment">//</span><span class="hl-comment"> and `staticHosts` when `requiredCapabilities.staticHosts` is true.
+</span>startRuntime(&#123; client: registerAotClient, styles: linkStyles, staticHosts, renderCompletion &#125;);
+</code></pre></code-block><p>Optional WebUI features compose via tree-shakeable subpaths:</p><ul><li><strong>Form-associated custom elements (FACE):</strong> extend <code>WebUIFormElement</code> from
+<code>@microsoft/webui-framework/form.js</code>.</li><li><strong>Virtualized <code>&lt;for&gt;</code> lists, tables, and 2D grids:</strong> import
+<code>@microsoft/webui-framework/virtual.js</code>.</li><li><strong>Deferred hydration &amp; streaming:</strong> import <code>@microsoft/webui-framework/lazy-hydration.js</code>
+(for <code>w-hydrate="lazy"</code> / <code>w-render="lazy"</code>) and <code>@microsoft/webui-framework/streaming-runtime.js</code>
+(for progressive <code>&lt;boundary&gt;</code> streaming).</li><li><strong><code>&lt;if lazy&gt;</code> code-splitting:</strong> <code>registerAotClient</code> wires dynamic <code>import()</code>
+loaders automatically so each <code>&lt;if lazy&gt;</code> region and its child components
+split into separate on-demand ES chunks.</li><li><strong>Soft navigation (<code>@microsoft/webui-delivery</code>):</strong> pass
+<code>aotRoutes: loadRouteAotClient</code> (or <code>withRouteLoaders(loadRouteAotClient, loaders)</code>
+from <code>@microsoft/webui-framework/runtime.js</code> when route component classes are
+code-split) to <code>startRuntime(...)</code> and <code>router.start(...)</code> so shell and
+initial route hydrate in a single batch and subsequent soft navigations load
+per-route modules on demand.</li></ul><h2 id="build-time-capability-verification">Build-time capability verification <a class="header-anchor" href="/webui/build/integrations/node/#build-time-capability-verification" aria-label="Link to Build-time capability verification">#</a></h2><p>Every <code>build()</code> and <code>prepareBuild()</code> result exposes <code>requiredCapabilities</code>
+describing which optional <code>@microsoft/webui-framework</code> runtime and streaming
+subpaths the compiled templates require:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">//</span><span class="hl-comment"> built.requiredCapabilities
+</span>&#123;
+  styles: <span class="hl-string">'</span><span class="hl-string">link</span><span class="hl-string">'</span> <span class="hl-keyword">|</span> <span class="hl-string">'</span><span class="hl-string">light-link</span><span class="hl-string">'</span> <span class="hl-keyword">|</span> <span class="hl-string">'</span><span class="hl-string">style</span><span class="hl-string">'</span> <span class="hl-keyword">|</span> <span class="hl-string">'</span><span class="hl-string">module</span><span class="hl-string">'</span> <span class="hl-keyword">|</span> <span class="hl-property">null</span>,
+  styleStrategies: (<span class="hl-string">'</span><span class="hl-string">link</span><span class="hl-string">'</span> <span class="hl-keyword">|</span> <span class="hl-string">'</span><span class="hl-string">light-link</span><span class="hl-string">'</span> <span class="hl-keyword">|</span> <span class="hl-string">'</span><span class="hl-string">style</span><span class="hl-string">'</span> <span class="hl-keyword">|</span> <span class="hl-string">'</span><span class="hl-string">module</span><span class="hl-string">'</span>)[],
+  staticHosts: boolean,
+  streaming: boolean,
+  streamingSpans: boolean,
+  streamingStyles: boolean,
+  streamingStaticHosts: boolean,
+&#125;
+</code></pre></code-block><p>Native <code>webui app build</code> checks these capabilities automatically. In custom
+bundler pipelines (esbuild, Rollup, Rolldown, Vite, Rspack, or Webpack), verify
+your client bundle at build time with <code>verifyRuntimeCapabilities()</code> (returns
+the check result without throwing) or <code>assertClientCapabilities()</code> (throws an
+actionable error naming the exact missing imports):</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123;
+  assertClientCapabilities,
+  build,
+  verifyRuntimeCapabilities,
+&#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui/build.js</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">const</span> built <span class="hl-keyword">=</span> build(&#123; appDir: <span class="hl-string">'</span><span class="hl-string">./src</span><span class="hl-string">'</span>, plugin: <span class="hl-string">'</span><span class="hl-string">webui</span><span class="hl-string">'</span> &#125;);
+
+<span class="hl-comment">//</span><span class="hl-comment"> Accepts &#123; metafile &#125;, &#123; modules &#125;, or &#123; sources &#125;, plus optional
+</span><span class="hl-comment">//</span><span class="hl-comment"> &#123; checkRuntime?: boolean, checkHydrate?: boolean, checkStreaming?: boolean &#125;:
+</span>assertClientCapabilities(built, &#123; metafile: clientBundle.metafile &#125;);
+
+<span class="hl-comment">//</span><span class="hl-comment"> When bundling a separate early streaming coordinator entry:
+</span>assertClientCapabilities(built, &#123;
+  metafile: appBundle.metafile,
+  checkStreaming: <span class="hl-property">false</span>,
+&#125;);
+assertClientCapabilities(built, &#123;
+  metafile: streamingBundle.metafile,
+  checkRuntime: <span class="hl-property">false</span>,
+&#125;);
+
+<span class="hl-comment">//</span><span class="hl-comment"> Or inspect programmatically without throwing:
+</span><span class="hl-keyword">const</span> report <span class="hl-keyword">=</span> verifyRuntimeCapabilities(built, &#123; modules: bundledModuleIds &#125;);
+</code></pre></code-block><h3 id="client-runtime-capabilities-and-11-migration-equivalents">Client runtime capabilities and 1:1 migration equivalents <a class="header-anchor" href="/webui/build/integrations/node/#client-runtime-capabilities-and-11-migration-equivalents" aria-label="Link to Client runtime capabilities and 1:1 migration equivalents">#</a></h3><p><code>@microsoft/webui-framework</code> has no package-root side effects. Pass only the
+capabilities your app uses to <code>startRuntime()</code> and <code>startStreaming()</code> so unused
+engines tree-shake automatically:</p><p><strong>Full-featured <code>startRuntime()</code> setup:</strong></p><p>Pass the style installer matching your build's <code>--css</code> flag (<code>link</code>, <code>style</code>, or
+<code>module</code>), or an array of installers when per-component <code>.link.css</code>,
+<code>.style.css</code>, or <code>.module.css</code> overrides mix strategies in one build (include
+only the installers listed in <code>requiredCapabilities.styleStrategies</code> so unused
+CSS engines tree-shake):</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; startRuntime &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/runtime.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; registerAotClient &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">./aot/entry.client.mjs</span><span class="hl-string">'</span>;
+<span class="hl-comment">//</span><span class="hl-comment"> Match your build's --css flag: linkStyles (styles/link.js),
+</span><span class="hl-comment">//</span><span class="hl-comment"> lightLinkStyles (styles/light-link.js), inlineStyles (styles/style.js),
+</span><span class="hl-comment">//</span><span class="hl-comment"> or moduleStyles (styles/module.js).
+</span><span class="hl-keyword">import</span> &#123; linkStyles &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/styles/link.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; staticHosts &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/static-hosts.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; renderCompletion &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/render-completion.js</span><span class="hl-string">'</span>;
+
+startRuntime(&#123;
+  client: registerAotClient,
+  styles: linkStyles,
+  staticHosts,
+  renderCompletion,
+&#125;);
+</code></pre></code-block><p>Omit unused options to tree-shake bytes:</p><ul><li><code>client: registerAotClient</code> from generated <code>aot/entry.client.mjs</code>.</li><li><code>styles: linkStyles</code> (<code>@microsoft/webui-framework/styles/link.js</code>) for Shadow + Light <code>--css link</code>.</li><li><code>styles: lightLinkStyles</code> (<code>@microsoft/webui-framework/styles/light-link.js</code>) for Light-only <code>--dom light --css link</code>.</li><li><code>styles: inlineStyles</code> (<code>@microsoft/webui-framework/styles/style.js</code>) for <code>--css style</code>.</li><li><code>styles: moduleStyles</code> (<code>@microsoft/webui-framework/styles/module.js</code>) for <code>--css module</code>.</li><li>Omit <code>styles</code> for styleless apps or Light DOM SSR-only Link/Style pages where <code>&lt;head&gt;</code> owns CSS.</li><li><code>staticHosts</code> (<code>@microsoft/webui-framework/static-hosts.js</code>) only when scriptless components mount dynamically in routes, <code>&lt;if&gt;</code>, or <code>&lt;for&gt;</code>.</li><li><code>renderCompletion</code> (<code>@microsoft/webui-framework/render-completion.js</code>) only when calling <code>$whenRendered()</code> directly (auto-enabled by <code>@microsoft/webui-framework/virtual.js</code> or when the app registers <code>&lt;if lazy&gt;</code> regions).</li><li><code>renderCompletion: hydrationCompletion</code> (<code>@microsoft/webui-framework/hydration.js</code>) when calling <code>$whenHydrated()</code> or standalone <code>whenHydrated()</code>.</li></ul><p><code>startRuntime()</code> also validates required runtime and style capabilities
+immediately at startup and throws an actionable error naming the exact missing
+import if a required style strategy is omitted.</p><p><strong>Full-featured <code>startStreaming()</code> setup:</strong></p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; startStreaming &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/streaming-runtime.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; streamingSpans &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/streaming/spans.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; streamingStyles &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/streaming/styles.js</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; streamingStaticHosts &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/streaming/static-hosts.js</span><span class="hl-string">'</span>;
+
+startStreaming(&#123;
+  spans: streamingSpans,
+  styles: streamingStyles,
+  staticHosts: streamingStaticHosts(() <span class="hl-keyword">=&gt;</span>
+    import(<span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework/static-hosts.js</span><span class="hl-string">'</span>).then((m) <span class="hl-keyword">=&gt;</span> m.staticHosts()),
+  ),
+&#125;);
+</code></pre></code-block><p>Omit unused streaming options to tree-shake unused code:</p><ul><li>Bare <code>startStreaming()</code> when <code>&lt;boundary&gt;</code> is only in the entry document with external <code>&lt;link&gt;</code> or no CSS and scripted/native elements.</li><li><code>spans: streamingSpans</code> when <code>&lt;boundary&gt;</code> lives inside reusable component templates.</li><li><code>styles: streamingStyles</code> when streaming <code>--css style</code> inline stylesheets.</li><li><code>staticHosts: streamingStaticHosts(...)</code> when boundaries stream scriptless custom-element hosts.</li></ul><p><code>startStreaming()</code> also fails immediately and loudly at runtime with exact
+import instructions if any of these markers or records are encountered without
+the matching capability. See <a href="/webui/build/hydration#starting-the-runtime">Hydration</a>.</p><h2 id="route-and-lazy-pack-chunk-grouping">Route and lazy-pack chunk grouping <a class="header-anchor" href="/webui/build/integrations/node/#route-and-lazy-pack-chunk-grouping" aria-label="Link to Route and lazy-pack chunk grouping">#</a></h2><p>In multi-route applications with per-component dynamic imports, default bundler
+code splitting can emit a separate chunk per component and inflate cold network
+requests. WebUI derives a bundler-agnostic <code>chunkGroups</code> manifest from your
+compiled entry, <code>&lt;route&gt;</code>, and <code>&lt;if lazy&gt;</code> graph:</p><ul><li>Components reachable from the entry page stay in the <code>entry</code> group (kept in
+the main entry chunk by default so startup does not gain an extra request).</li><li>Components exclusive to one <code>&lt;route&gt;</code> level coalesce into a single <code>route-*</code>
+group; multi-route shared components coalesce by exact consumer set into
+<code>shared-*</code> groups.</li><li>Components used only inside <code>&lt;if lazy&gt;</code> packs stay strictly isolated in
+<code>lazy-*</code> (single pack) or <code>lazy-shared-*</code> (multiple lazy packs) groups and
+never merge with <code>entry</code>, <code>route</code>, or eager <code>shared</code> chunks.</li></ul><p>Pass <code>prepared.chunkGroups</code>, <code>build().chunkGroups</code>, or a parsed
+<code>webui build --metafile</code> JSON directly to <code>createManualChunks()</code> (Vite /
+Rollup) or <code>createAdvancedChunks()</code> (Rolldown / Vite 8):</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">//</span><span class="hl-comment"> Vite / Rollup (using PreparedBuild before running Vite)
+</span><span class="hl-keyword">import</span> &#123; prepareBuild, createManualChunks &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui/build.js</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">const</span> prepared <span class="hl-keyword">=</span> prepareBuild(&#123;
+  appDir: <span class="hl-string">'</span><span class="hl-string">./src</span><span class="hl-string">'</span>,
+  plugin: <span class="hl-string">'</span><span class="hl-string">webui</span><span class="hl-string">'</span>,
+  modulesOut: <span class="hl-string">'</span><span class="hl-string">./.webui</span><span class="hl-string">'</span>,
+&#125;);
+prepared.writeModules();
+
+<span class="hl-comment">//</span><span class="hl-comment"> vite.config.ts / programmatic vite build (Rollup 4.35+):
+</span><span class="hl-keyword">export</span> <span class="hl-keyword">const</span> rollupOutput <span class="hl-keyword">=</span> &#123;
+  onlyExplicitManualChunks: <span class="hl-property">true</span>,
+  manualChunks: createManualChunks(prepared.chunkGroups),
+&#125;;
+</code></pre></code-block><blockquote><p><strong>Rollup note:</strong> Set <code>onlyExplicitManualChunks: true</code> alongside
+<code>manualChunks</code> so Rollup does not implicitly pull a helper shared between
+startup and a <code>&lt;if lazy&gt;</code> pack into the named lazy chunk. (<code>createAdvancedChunks</code>
+defaults <code>includeDependenciesRecursively</code> to <code>false</code> for Rolldown / Vite 8.)</p></blockquote><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">//</span><span class="hl-comment"> Rolldown / Vite 8 (zero-addon import consuming `webui build --metafile`)
+</span><span class="hl-keyword">import</span> &#123; readFileSync &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">node:fs</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; createAdvancedChunks &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui/chunks.js</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">const</span> metafile <span class="hl-keyword">=</span> JSON.parse(readFileSync(<span class="hl-string">'</span><span class="hl-string">./dist/meta.json</span><span class="hl-string">'</span>, <span class="hl-string">'</span><span class="hl-string">utf8</span><span class="hl-string">'</span>));
+
+<span class="hl-keyword">export</span> <span class="hl-keyword">const</span> rolldownOutput <span class="hl-keyword">=</span> &#123;
+  codeSplitting: createAdvancedChunks(metafile, &#123; modulesDir: <span class="hl-string">'</span><span class="hl-string">./.webui</span><span class="hl-string">'</span> &#125;),
+&#125;;
+</code></pre></code-block><p>Options shared by both helpers:</p><table><thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>prefix</code></td><td><code>"webui-"</code></td><td>Prefix prepended to emitted chunk names (use <code>""</code> for raw group names)</td></tr><tr><td><code>modulesDir</code></td><td><code>process.cwd()</code></td><td>Base directory for resolving relative <code>component.module</code> entries when <code>file</code> is omitted</td></tr><tr><td><code>entryChunk</code></td><td><code>false</code></td><td>Keep <code>entry</code> components in the main entry chunk (<code>false</code>), emit <code>$&#123;prefix&#125;entry</code> (<code>true</code>), or name a custom chunk</td></tr><tr><td><code>groupLazyPacks</code></td><td><code>true</code></td><td>Coalesce co-loaded components within each <code>&lt;if lazy&gt;</code> pack into one isolated lazy chunk; <code>false</code> leaves lazy components ungrouped while still preventing <code>fallback</code> from absorbing them</td></tr><tr><td><code>resolve</code></td><td>-</td><td>Optional <code>(specifier, importerDir) =&gt; string | undefined | null</code> hook for custom bundler aliases; a returned ID is authoritative and skips built-in file/package resolution</td></tr><tr><td><code>conditions</code></td><td><code>["browser", "module", "import", "default"]</code></td><td>Active <code>package.json</code> <code>exports</code> conditions used when resolving package specifiers on disk; only the first matching branch is claimed</td></tr><tr><td><code>fallback</code></td><td>-</td><td>(<code>createManualChunks</code> only) Fallback callback invoked only for non-WebUI modules such as <code>node_modules</code></td></tr><tr><td><code>includeDependenciesRecursively</code></td><td><code>false</code></td><td>(<code>createAdvancedChunks</code> only) Passed to Rolldown group rules; defaults to <code>false</code> so route groups never pull in lazy or cross-route modules</td></tr></tbody></table><h3 id="exact-proof-from-an-external-bundler">Exact proof from an external bundler <a class="header-anchor" href="/webui/build/integrations/node/#exact-proof-from-an-external-bundler" aria-label="Link to Exact proof from an external bundler">#</a></h3><p>For bundle-aware projection without a WebUI-managed bundler, call
+<code>compileProjection(input)</code> after your bundler emits its final files. Use the
+same bundler invocation to capture original source hashes, authored import
+edges and their resolutions, final output hashes, and the contributing modules
+in each output. Do not recover this evidence by re-resolving imports or
+inspecting minified scripts.</p><h4 id="example-with-esbuild">Example with esbuild <a class="header-anchor" href="/webui/build/integrations/node/#example-with-esbuild" aria-label="Link to Example with esbuild">#</a></h4><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; createHash &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">node:crypto</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; mkdir, readFile, realpath, writeFile &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">node:fs/promises</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> path <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">node:path</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; build <span class="hl-keyword">as</span> bundle, version &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">esbuild</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123;
+  compileProjection,
+  prepareBuild,
+  type ProjectionInput,
+&#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui/build.js</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">const</span> framework <span class="hl-keyword">=</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui-framework</span><span class="hl-string">'</span>;
+<span class="hl-keyword">const</span> project <span class="hl-keyword">=</span> await realpath(<span class="hl-property">process</span>.<span class="hl-property">cwd</span>());
+<span class="hl-keyword">const</span> <span class="hl-attr">keyOf</span> <span class="hl-keyword">=</span> <span class="hl-keyword">async</span> (file: string) <span class="hl-keyword">=&gt;</span>
+  path.relative(project, await realpath(file)).replaceAll(<span class="hl-string">'</span><span class="hl-property">\\</span><span class="hl-string">'</span>, <span class="hl-string">'</span><span class="hl-string">/</span><span class="hl-string">'</span>);
+<span class="hl-keyword">const</span> <span class="hl-attr">sha256</span> <span class="hl-keyword">=</span> (bytes: Uint8Array) <span class="hl-keyword">=&gt;</span>
+  <span class="hl-string">`</span><span class="hl-string">sha256:</span>$&#123;createHash(<span class="hl-string">'</span><span class="hl-string">sha256</span><span class="hl-string">'</span>).update(bytes).digest(<span class="hl-string">'</span><span class="hl-string">hex</span><span class="hl-string">'</span>)&#125;<span class="hl-string">`</span>;
+
+<span class="hl-comment">//</span><span class="hl-comment"> 1. Compile templates once and emit any generated browser modules.
+</span><span class="hl-keyword">const</span> prepared <span class="hl-keyword">=</span> prepareBuild(&#123;
+  appDir: path.join(project, <span class="hl-string">'</span><span class="hl-string">src</span><span class="hl-string">'</span>),
+  plugin: <span class="hl-string">'</span><span class="hl-string">webui</span><span class="hl-string">'</span>,
+  modulesOut: path.join(project, <span class="hl-string">'</span><span class="hl-string">.webui</span><span class="hl-string">'</span>),
+&#125;);
+prepared.writeModules();
+
+<span class="hl-comment">//</span><span class="hl-comment"> 2. Bundle with esbuild and capture original pre-transform input hashes.
+</span><span class="hl-keyword">const</span> inputHashes <span class="hl-keyword">=</span> <span class="hl-keyword">new</span> <span class="hl-property">Map</span><span class="hl-keyword">&lt;</span>string, string<span class="hl-keyword">&gt;</span>();
+<span class="hl-keyword">const</span> client <span class="hl-keyword">=</span> await bundle(&#123;
+  absWorkingDir: project,
+  entryPoints: &#123; index: <span class="hl-string">'</span><span class="hl-string">src/index.ts</span><span class="hl-string">'</span> &#125;,
+  outdir: <span class="hl-string">'</span><span class="hl-string">dist</span><span class="hl-string">'</span>,
+  bundle: <span class="hl-property">true</span>,
+  format: <span class="hl-string">'</span><span class="hl-string">esm</span><span class="hl-string">'</span>,
+  splitting: <span class="hl-property">true</span>,
+  metafile: <span class="hl-property">true</span>,
+  write: <span class="hl-property">false</span>,
+  external: [framework],
+  plugins: [
+    &#123;
+      name: <span class="hl-string">'</span><span class="hl-string">capture-original-inputs</span><span class="hl-string">'</span>,
+      <span class="hl-attr">setup</span>(build) &#123;
+        build.onLoad(&#123; filter: <span class="hl-string">/</span><span class="hl-property">\.</span><span class="hl-string">(</span><span class="hl-string">?:</span><span class="hl-property">[</span><span class="hl-property">cm</span><span class="hl-property">]</span><span class="hl-keyword">?</span><span class="hl-property">[</span><span class="hl-property">jt</span><span class="hl-property">]</span><span class="hl-string">sx</span><span class="hl-keyword">?</span><span class="hl-string">)</span><span class="hl-keyword">$</span><span class="hl-string">/</span> &#125;, <span class="hl-keyword">async</span> (&#123; path: file &#125;) <span class="hl-keyword">=&gt;</span> &#123;
+          <span class="hl-keyword">const</span> contents <span class="hl-keyword">=</span> await readFile(file);
+          <span class="hl-keyword">const</span> loader <span class="hl-keyword">=</span> file.endsWith(<span class="hl-string">'</span><span class="hl-string">tsx</span><span class="hl-string">'</span>) <span class="hl-keyword">?</span> <span class="hl-string">'</span><span class="hl-string">tsx</span><span class="hl-string">'</span>
+            <span class="hl-keyword">:</span> file.endsWith(<span class="hl-string">'</span><span class="hl-string">ts</span><span class="hl-string">'</span>) <span class="hl-keyword">?</span> <span class="hl-string">'</span><span class="hl-string">ts</span><span class="hl-string">'</span>
+            <span class="hl-keyword">:</span> file.endsWith(<span class="hl-string">'</span><span class="hl-string">jsx</span><span class="hl-string">'</span>) <span class="hl-keyword">?</span> <span class="hl-string">'</span><span class="hl-string">jsx</span><span class="hl-string">'</span> <span class="hl-keyword">:</span> <span class="hl-string">'</span><span class="hl-string">js</span><span class="hl-string">'</span>;
+          inputHashes.set(await keyOf(file), sha256(contents));
+          <span class="hl-keyword">return</span> &#123; contents, loader &#125;;
+        &#125;);
+      &#125;,
+    &#125;,
+  ],
+&#125;);
+
+<span class="hl-comment">//</span><span class="hl-comment"> 3. Publish exact emitted bytes and record their final hashes and membership.
+</span><span class="hl-keyword">const</span> inputKeys <span class="hl-keyword">=</span> <span class="hl-keyword">new</span> <span class="hl-property">Map</span><span class="hl-keyword">&lt;</span>string, string<span class="hl-keyword">&gt;</span>();
+<span class="hl-keyword">for</span> (<span class="hl-keyword">const</span> name <span class="hl-keyword">of</span> <span class="hl-property">Object</span>.keys(client.metafile.inputs)) &#123;
+  inputKeys.set(name, await keyOf(path.resolve(project, name)));
+&#125;
+<span class="hl-keyword">const</span> outputs <span class="hl-keyword">=</span> await <span class="hl-property">Promise</span>.all(
+  client.outputFiles.map(<span class="hl-keyword">async</span> (file) <span class="hl-keyword">=&gt;</span> &#123;
+    <span class="hl-keyword">await</span> mkdir(path.dirname(file.path), &#123; recursive: <span class="hl-property">true</span> &#125;);
+    <span class="hl-keyword">await</span> writeFile(file.path, file.contents);
+    <span class="hl-keyword">const</span> key <span class="hl-keyword">=</span> await keyOf(file.path);
+    <span class="hl-keyword">const</span> meta <span class="hl-keyword">=</span> client.metafile.outputs[key];
+    <span class="hl-keyword">const</span> modules <span class="hl-keyword">=</span> <span class="hl-property">Object</span>.entries(meta<span class="hl-keyword">?</span>.inputs <span class="hl-keyword">?</span><span class="hl-keyword">?</span> &#123;&#125;)
+      .filter(([, info]) <span class="hl-keyword">=&gt;</span> info.bytesInOutput <span class="hl-keyword">&gt;</span> <span class="hl-property">0</span>)
+      .map(([name]) <span class="hl-keyword">=&gt;</span> inputKeys.get(name)<span class="hl-keyword">!</span>);
+    return &#123; path: key, hash: sha256(file.contents), modules &#125;;
+  &#125;),
+);
+
+<span class="hl-comment">//</span><span class="hl-comment"> 4. Compile projection proof and finalize the retained WebUI protocol.
+</span><span class="hl-keyword">const</span> input: ProjectionInput <span class="hl-keyword">=</span> &#123;
+  schema: <span class="hl-string">'</span><span class="hl-string">webui.projection-input/v1</span><span class="hl-string">'</span>,
+  project,
+  manifestPath: <span class="hl-string">'</span><span class="hl-string">dist/webui-projection.json</span><span class="hl-string">'</span>,
+  adapter: &#123; name: <span class="hl-string">'</span><span class="hl-string">esbuild</span><span class="hl-string">'</span>, bundler: <span class="hl-string">`</span><span class="hl-string">esbuild@</span>$&#123;version&#125;<span class="hl-string">`</span> &#125;,
+  entries: [<span class="hl-string">'</span><span class="hl-string">src/index.ts</span><span class="hl-string">'</span>],
+  modules: <span class="hl-property">Object</span>.entries(client.metafile.inputs).map(([name, meta]) <span class="hl-keyword">=&gt;</span> &#123;
+    <span class="hl-keyword">const</span> id <span class="hl-keyword">=</span> inputKeys.get(name)<span class="hl-keyword">!</span>;
+    <span class="hl-keyword">return</span> &#123;
+      id,
+      hash: inputHashes.get(id),
+      imports: meta.imports.map((edge) <span class="hl-keyword">=&gt;</span> (&#123;
+        specifier: edge.original <span class="hl-keyword">?</span><span class="hl-keyword">?</span> edge.path,
+        resolved: edge.external <span class="hl-keyword">?</span> <span class="hl-property">undefined</span> <span class="hl-keyword">:</span> inputKeys.get(edge.path),
+        dynamic: edge.kind <span class="hl-keyword">===</span> <span class="hl-string">'</span><span class="hl-string">dynamic-import</span><span class="hl-string">'</span>,
+        external: edge.external,
+        packageName: edge.external <span class="hl-keyword">&amp;&amp;</span> (edge.path <span class="hl-keyword">===</span> framework <span class="hl-keyword">||</span> edge.path.startsWith(<span class="hl-string">`</span>$&#123;framework&#125;<span class="hl-string">/</span><span class="hl-string">`</span>))
+          <span class="hl-keyword">?</span> framework <span class="hl-keyword">:</span> <span class="hl-property">undefined</span>,
+      &#125;)),
+    &#125;;
+  &#125;),
+  outputs,
+&#125;;
+
+<span class="hl-keyword">const</span> proof <span class="hl-keyword">=</span> await compileProjection(input);
+<span class="hl-keyword">const</span> result <span class="hl-keyword">=</span> prepared.finish(&#123;
+  projectionManifestObjects: [&#123; path: proof.manifestPath, manifest: proof.manifest &#125;],
+&#125;);
+<span class="hl-keyword">await</span> writeFile(path.join(project, <span class="hl-string">'</span><span class="hl-string">dist/protocol.bin</span><span class="hl-string">'</span>), result.protocol);
+</code></pre></code-block><h4 id="call-site-pattern-for-rspack">Call-site pattern for Rspack <a class="header-anchor" href="/webui/build/integrations/node/#call-site-pattern-for-rspack" aria-label="Link to Call-site pattern for Rspack">#</a></h4><p>Bundlers such as Rspack or Webpack follow the same <code>webui.projection-input/v1</code>
+contract from a compilation plugin. Capture pre-transform source hashes as
+modules are read, then build and verify the proof after final assets are on
+disk:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; writeFile &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">node:fs/promises</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; compileProjection &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui/build.js</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">export</span> function webuiProjectionPlugin(&#123; project, manifestPath &#125;) &#123;
+  <span class="hl-keyword">return</span> &#123;
+    name: <span class="hl-string">'</span><span class="hl-string">app-rspack-projection</span><span class="hl-string">'</span>,
+    <span class="hl-attr">apply</span>(compiler) &#123;
+      <span class="hl-comment">//</span><span class="hl-comment"> Collect pre-transform SHA-256 input hashes in your loader/read hook.
+</span>      <span class="hl-keyword">const</span> inputHashes <span class="hl-keyword">=</span> <span class="hl-keyword">new</span> <span class="hl-property">Map</span>();
+
+      compiler.hooks.afterEmit.tapPromise(<span class="hl-string">'</span><span class="hl-string">app-rspack-projection</span><span class="hl-string">'</span>, <span class="hl-keyword">async</span> (compilation) <span class="hl-keyword">=&gt;</span> &#123;
+        <span class="hl-comment">//</span><span class="hl-comment"> Extract canonical project-relative entries, resolved module edges,
+</span>        <span class="hl-comment">//</span><span class="hl-comment"> final emitted asset hashes, and contributing modules from compilation.
+</span>        <span class="hl-keyword">const</span> input <span class="hl-keyword">=</span> &#123;
+          schema: <span class="hl-string">'</span><span class="hl-string">webui.projection-input/v1</span><span class="hl-string">'</span>,
+          project,
+          manifestPath,
+          adapter: &#123;
+            name: <span class="hl-string">'</span><span class="hl-string">app-rspack-adapter</span><span class="hl-string">'</span>,
+            bundler: <span class="hl-string">`</span><span class="hl-string">rspack@</span>$&#123;compiler.webpack.rspackVersion&#125;<span class="hl-string">`</span>,
+          &#125;,
+          entries: [<span class="hl-string">'</span><span class="hl-string">src/index.ts</span><span class="hl-string">'</span>],
+          modules: collectResolvedModules(compilation, inputHashes),
+          outputs: collectEmittedOutputs(compilation),
+          entryClosures: collectStaticEntryClosures(compilation),
+        &#125;;
+        <span class="hl-keyword">const</span> proof <span class="hl-keyword">=</span> await compileProjection(input);
+        <span class="hl-keyword">await</span> writeFile(proof.manifestPath, JSON.stringify(proof.manifest));
+      &#125;);
+    &#125;,
+  &#125;;
+&#125;
+</code></pre></code-block><p>Pass the written manifest to <code>webui build --plugin=webui --projection-manifest dist/webui-projection.json</code>,
+or pass <code>&#123; path: proof.manifestPath, manifest: proof.manifest &#125;</code> inline to
+<code>prepared.finish(&#123; projectionManifestObjects &#125;)</code>.</p><h4 id="input-contract-notes">Input contract notes <a class="header-anchor" href="/webui/build/integrations/node/#input-contract-notes" aria-label="Link to Input contract notes">#</a></h4><p>Physical IDs and output paths use canonical <code>/</code>-separated project-relative keys
+(without <code>.</code> or <code>..</code> segments); use <code>sha256:</code> followed by 64 lowercase hex
+characters for hashes. Outputs and <code>manifestPath</code> must resolve strictly inside
+the canonical project root. Physical input modules under <code>node_modules/</code> (or
+<code>&lt;dir&gt;/node_modules/</code> where <code>&lt;dir&gt;</code> is canonical inside <code>project</code>) may resolve
+through a symlinked <code>node_modules</code> root (such as in a linked git worktree) or
+bounded pnpm virtual-store, workspace, or ancestor <code>node_modules</code> package
+symlinks; arbitrary outside-workspace symlink targets and multiple physical
+module IDs resolving to the same canonical file are rejected.
+Use original hashes before transforms and output hashes after all
+postprocessing. A virtual input uses a NUL-prefixed ID and can carry original
+text instead of a physical hash. Mark non-script assets as opaque, and supply
+the bundler's established package identity when using aliases or external
+framework imports. <code>manifestPath</code> is logical, but its parent directory and all
+hashed files must already exist. To enable modulepreload hints, optionally
+provide <code>entryClosures</code>: each emitted entry path maps to its ordered static
+JavaScript dependencies, using the same keys as <code>outputs</code>.
+The call does not publish files.</p><h2 id="lazy-regions-asset-base">Lazy regions & asset base <a class="header-anchor" href="/webui/build/integrations/node/#lazy-regions-asset-base" aria-label="Link to Lazy regions &amp; asset base">#</a></h2><p><a href="/webui/learn/lazy">Lazy bodies</a> need no request-time API. For <code>plugin: 'webui'</code>,
+<code>build()</code> and <code>prepareBuild()</code> compile every <code>&lt;if lazy&gt;</code> region directly into
+code-split ES modules in <code>result.jsClientFiles</code>, wired automatically through
+<code>aot/entry.client.mjs</code>. Write <code>result.jsClientFiles</code> to <code>modulesOut</code> before
+bundling your browser entry:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; mkdirSync, writeFileSync &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">node:fs</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; dirname, join &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">node:path</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; build &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui/build.js</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">const</span> result <span class="hl-keyword">=</span> build(&#123; appDir: <span class="hl-string">'</span><span class="hl-string">./src</span><span class="hl-string">'</span>, plugin: <span class="hl-string">'</span><span class="hl-string">webui</span><span class="hl-string">'</span>, modulesOut: <span class="hl-string">'</span><span class="hl-string">./.webui</span><span class="hl-string">'</span> &#125;);
+<span class="hl-keyword">for</span> (<span class="hl-keyword">const</span> [relPath, content] <span class="hl-keyword">of</span> <span class="hl-property">Object</span>.entries(result.jsClientFiles <span class="hl-keyword">?</span><span class="hl-keyword">?</span> &#123;&#125;)) &#123;
+  <span class="hl-keyword">const</span> outPath <span class="hl-keyword">=</span> join(<span class="hl-string">'</span><span class="hl-string">.webui</span><span class="hl-string">'</span>, relPath);
+  mkdirSync(dirname(outPath), &#123; recursive: <span class="hl-property">true</span> &#125;);
+  writeFileSync(outPath, content);
+&#125;
+</code></pre></code-block><p>Relative module specifiers in generated client modules start at <code>modulesOut</code>,
+or at <code>appDir</code> when omitted. <code>componentModules</code> maps a tag to a module
+specifier for a component without a usable <code>.ts</code> or <code>.js</code> sibling.</p><p>To publish Link-mode stylesheets elsewhere, such as a CDN, pass <code>assetBase</code>
+(ending in <code>/</code>) to <code>build()</code>, or set it per request in the render state:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>protocol.render(&#123; ...state, $webui: &#123; assetBase: <span class="hl-string">'</span><span class="hl-string">https://cdn.example.com/b123/</span><span class="hl-string">'</span> &#125; &#125;);
+</code></pre></code-block><p>The request value overrides <code>assetBase</code>. Rendering prefixes stylesheet links
+with the base and passes it to the browser, which resolves stylesheet paths
+against it. Module preload hints keep their paths, because they name your own
+scripts. An invalid request value throws before any output is produced.</p><h3 id="bundler-public-path">Bundler public path <a class="header-anchor" href="/webui/build/integrations/node/#bundler-public-path" aria-label="Link to Bundler public path">#</a></h3><p>The rendered document head carries the response's base as
+<code>&lt;meta name="webui-asset-base" content="..."&gt;</code>, so your entry can hand it to
+your bundler before the WebUI runtime starts so code-split route and lazy
+chunks load from the same base. With rspack or webpack, run this first in your
+entry module:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code>__webpack_public_path__ <span class="hl-keyword">=</span>
+  <span class="hl-property">document</span>.querySelector<span class="hl-keyword">&lt;</span>HTMLMetaElement<span class="hl-keyword">&gt;</span>(<span class="hl-string">'</span><span class="hl-string">meta[name="webui-asset-base"]</span><span class="hl-string">'</span>)<span class="hl-keyword">?</span>.content
+  <span class="hl-keyword">?</span><span class="hl-keyword">?</span> __webpack_public_path__;
+</code></pre></code-block><p>Static imports run before the statements of the module that imports them, so
+if your entry has static imports, put the line in its own module and import
+that module first. This steers chunks that the bundler's runtime loads. With
+native ES module output, chunks load relative to the entry script's URL
+instead, so serve the entry script from the same base.</p><h2 id="compression-and-static-caching">Compression and static caching <a class="header-anchor" href="/webui/build/integrations/node/#compression-and-static-caching" aria-label="Link to Compression and static caching">#</a></h2><webui-blockquote appearance="warning" title="application&#x2F;x-ndjson is not compressed by default in Express compression()" icon="⚠️"><template shadowrootmode="open"><link rel="stylesheet" href="webui-blockquote.css" data-webui-resource="webui-blockquote" data-webui-strategy="link"><div class="blockquote warning"><!--wc--><div class="header"><span class="icon">⚠️</span><span class="title">application&#x2F;x-ndjson is not compressed by default in Express compression()</span></div><!--/wc--><div class="body"><slot></slot></div></div></template><p><code>@microsoft/webui-delivery</code>'s <code>ndjson()</code> transport sends
+<code>Accept: application/x-ndjson, application/json</code>. Because <code>application/x-ndjson</code>
+is not listed as compressible in <code>mime-db</code>, Express <code>compression()</code> silently
+skips compression on any response with <code>Content-Type: application/x-ndjson</code>.</p><ol><li>Return <code>Content-Type: application/json</code> for single-record buffered partials
+produced by <code>protocol.renderPartial()</code>. <code>ndjson()</code> transparently accepts
+<code>application/json</code>, and <code>compression()</code> compresses it automatically.</li><li>Reserve <code>Content-Type: application/x-ndjson</code> for genuine multi-record
+streaming partials, and configure <code>compression()</code> with
+<code>createCompressionFilter(compression.filter)</code> so NDJSON responses are
+compressed too.</li></ol></webui-blockquote><h3 id="express-configuration">Express configuration <a class="header-anchor" href="/webui/build/integrations/node/#express-configuration" aria-label="Link to Express configuration">#</a></h3><p><code>@microsoft/webui</code> exports zero-dependency HTTP helpers that load no native
+addon and work with Express, Connect, Fastify, or <code>node:http</code>:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> compression <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">compression</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> express <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">express</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; readFileSync &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">node:fs</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> path <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">node:path</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123;
+  Protocol,
+  createCompressionFilter,
+  createImmutableCacheHeaders,
+  partialContentType,
+&#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">const</span> app <span class="hl-keyword">=</span> express();
+<span class="hl-keyword">const</span> publicDir <span class="hl-keyword">=</span> path.resolve(<span class="hl-string">'</span><span class="hl-string">./dist/public</span><span class="hl-string">'</span>);
+<span class="hl-keyword">const</span> protocol <span class="hl-keyword">=</span> <span class="hl-keyword">new</span> Protocol(
+  readFileSync(<span class="hl-string">'</span><span class="hl-string">./dist/protocol.bin</span><span class="hl-string">'</span>),
+  &#123; plugin: <span class="hl-string">'</span><span class="hl-string">webui</span><span class="hl-string">'</span> &#125;,
+);
+<span class="hl-comment">//</span><span class="hl-comment"> Optional trusted list of hashed CSS filenames emitted at build time
+</span><span class="hl-comment">//</span><span class="hl-comment"> (for example when using cssFileNameTemplate: '[name]-[hash].[ext]').
+</span><span class="hl-keyword">const</span> hashedCssFiles <span class="hl-keyword">=</span> JSON.parse(
+  readFileSync(<span class="hl-string">'</span><span class="hl-string">./dist/immutable-css.json</span><span class="hl-string">'</span>, <span class="hl-string">'</span><span class="hl-string">utf8</span><span class="hl-string">'</span>),
+);
+
+<span class="hl-comment">//</span><span class="hl-comment"> 1. Compress application/x-ndjson alongside mime-db's default compressible types.
+</span>app.use(compression(&#123;
+  filter: createCompressionFilter(compression.filter),
+&#125;));
+
+<span class="hl-comment">//</span><span class="hl-comment"> 2. Serve *.webui.css / *.webui.js chunks and trusted build-emitted hashed
+</span><span class="hl-comment">//</span><span class="hl-comment">    cssFiles with Cache-Control: public, max-age=31536000, immutable.
+</span><span class="hl-comment">//</span><span class="hl-comment">    Unhashed or unlisted files keep express.static's default revalidation header.
+</span>app.use(express.static(publicDir, &#123;
+  setHeaders: createImmutableCacheHeaders(&#123;
+    root: publicDir,
+    immutableAssets: hashedCssFiles,
+  &#125;),
+&#125;));
+
+<span class="hl-comment">//</span><span class="hl-comment"> 3. Negotiate buffered partial responses as application/json.
+</span>app.get(<span class="hl-string">'</span><span class="hl-string">/items/:id</span><span class="hl-string">'</span>, (req, res) <span class="hl-keyword">=&gt;</span> &#123;
+  <span class="hl-keyword">const</span> state <span class="hl-keyword">=</span> loadItemState(req.params.id);
+  <span class="hl-keyword">const</span> contentType <span class="hl-keyword">=</span> partialContentType(req.headers.accept);
+
+  <span class="hl-keyword">if</span> (contentType) &#123;
+    <span class="hl-keyword">const</span> inv <span class="hl-keyword">=</span> req.get(<span class="hl-string">'</span><span class="hl-string">X-WebUI-Style-Inventory</span><span class="hl-string">'</span>) <span class="hl-keyword">?</span><span class="hl-keyword">?</span> <span class="hl-string">'</span><span class="hl-string">'</span>;
+    <span class="hl-keyword">const</span> partial <span class="hl-keyword">=</span> protocol.renderPartial(state, <span class="hl-string">'</span><span class="hl-string">index.html</span><span class="hl-string">'</span>, req.path, inv);
+    <span class="hl-comment">//</span><span class="hl-comment"> Partials depend on X-WebUI-Style-Inventory (omitting already-loaded styles),
+</span>    <span class="hl-comment">//</span><span class="hl-comment"> so prevent shared/browser caching or vary on both Accept and X-WebUI-Style-Inventory.
+</span>    res.setHeader(<span class="hl-string">'</span><span class="hl-string">Cache-Control</span><span class="hl-string">'</span>, <span class="hl-string">'</span><span class="hl-string">no-store</span><span class="hl-string">'</span>);
+    res.setHeader(<span class="hl-string">'</span><span class="hl-string">Vary</span><span class="hl-string">'</span>, <span class="hl-string">'</span><span class="hl-string">Accept, X-WebUI-Style-Inventory</span><span class="hl-string">'</span>);
+    res.type(contentType).send(partial);
+    <span class="hl-keyword">return</span>;
+  &#125;
+
+  <span class="hl-keyword">const</span> html <span class="hl-keyword">=</span> protocol.render(state, &#123;
+    entry: <span class="hl-string">'</span><span class="hl-string">index.html</span><span class="hl-string">'</span>,
+    requestPath: req.path,
+  &#125;);
+  res.setHeader(<span class="hl-string">'</span><span class="hl-string">Cache-Control</span><span class="hl-string">'</span>, <span class="hl-string">'</span><span class="hl-string">no-store</span><span class="hl-string">'</span>);
+  res.setHeader(<span class="hl-string">'</span><span class="hl-string">Vary</span><span class="hl-string">'</span>, <span class="hl-string">'</span><span class="hl-string">Accept, X-WebUI-Style-Inventory</span><span class="hl-string">'</span>);
+  res.type(<span class="hl-string">'</span><span class="hl-string">html</span><span class="hl-string">'</span>).send(html);
+&#125;);
+</code></pre></code-block><p>When a handler genuinely streams multiple NDJSON records (metadata first,
+deferred <code>states</code> records later), negotiate with <code>&#123; streaming: true &#125;</code>:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">const</span> contentType <span class="hl-keyword">=</span> partialContentType(req.headers.accept, &#123; streaming: <span class="hl-property">true</span> &#125;);
+<span class="hl-keyword">if</span> (contentType <span class="hl-keyword">===</span> <span class="hl-string">'</span><span class="hl-string">application/x-ndjson</span><span class="hl-string">'</span>) &#123;
+  res.setHeader(<span class="hl-string">'</span><span class="hl-string">Content-Type</span><span class="hl-string">'</span>, contentType);
+  res.setHeader(<span class="hl-string">'</span><span class="hl-string">Cache-Control</span><span class="hl-string">'</span>, <span class="hl-string">'</span><span class="hl-string">no-store</span><span class="hl-string">'</span>);
+  res.setHeader(<span class="hl-string">'</span><span class="hl-string">Vary</span><span class="hl-string">'</span>, <span class="hl-string">'</span><span class="hl-string">Accept, X-WebUI-Style-Inventory</span><span class="hl-string">'</span>);
+  <span class="hl-comment">//</span><span class="hl-comment"> Write metadata line, flush, then write deferred &#123; states: [...] &#125; line(s).
+</span>&#125; <span class="hl-keyword">else if</span> (contentType <span class="hl-keyword">===</span> <span class="hl-string">'</span><span class="hl-string">application/json</span><span class="hl-string">'</span>) &#123;
+  <span class="hl-comment">//</span><span class="hl-comment"> Client accepted application/json (default jsonTransport or higher q-weight).
+</span>  res.setHeader(<span class="hl-string">'</span><span class="hl-string">Cache-Control</span><span class="hl-string">'</span>, <span class="hl-string">'</span><span class="hl-string">no-store</span><span class="hl-string">'</span>);
+  res.setHeader(<span class="hl-string">'</span><span class="hl-string">Vary</span><span class="hl-string">'</span>, <span class="hl-string">'</span><span class="hl-string">Accept, X-WebUI-Style-Inventory</span><span class="hl-string">'</span>);
+  res.type(contentType).send(protocol.renderPartial(state, <span class="hl-string">'</span><span class="hl-string">index.html</span><span class="hl-string">'</span>, req.path, inv));
+&#125;
+</code></pre></code-block><h3 id="immutable-caching-for-hashed-cssfiles">Immutable caching for hashed <code>cssFiles</code> <a class="header-anchor" href="/webui/build/integrations/node/#immutable-caching-for-hashed-cssfiles" aria-label="Link to Immutable caching for hashed cssFiles">#</a></h3><p>Emit content-hashed CSS filenames at build time so stylesheets are safe to
+cache immutably:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; writeFileSync &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">node:fs</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; build &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui/build.js</span><span class="hl-string">'</span>;
+
+<span class="hl-comment">//</span><span class="hl-comment"> Option A: record emitted hashed CSS filenames as trusted build metadata.
+</span><span class="hl-keyword">const</span> result <span class="hl-keyword">=</span> build(&#123;
+  appDir: <span class="hl-string">'</span><span class="hl-string">./src</span><span class="hl-string">'</span>,
+  plugin: <span class="hl-string">'</span><span class="hl-string">webui</span><span class="hl-string">'</span>,
+  css: <span class="hl-string">'</span><span class="hl-string">link</span><span class="hl-string">'</span>,
+  cssFileNameTemplate: <span class="hl-string">'</span><span class="hl-string">[name]-[hash].[ext]</span><span class="hl-string">'</span>,
+&#125;);
+<span class="hl-keyword">const</span> hashedCssFiles <span class="hl-keyword">=</span> result.cssFiles.filter((_, index) <span class="hl-keyword">=&gt;</span> index <span class="hl-keyword">%</span> <span class="hl-property">2</span> <span class="hl-keyword">===</span> <span class="hl-property">0</span>);
+writeFileSync(<span class="hl-string">'</span><span class="hl-string">./dist/immutable-css.json</span><span class="hl-string">'</span>, JSON.stringify(hashedCssFiles));
+</code></pre></code-block><p>If you prefer zero-config matching without a separate manifest file, use the
+WebUI-namespaced template <code>cssFileNameTemplate: '[name].[hash].webui.[ext]'</code>
+and pass <code>setImmutableCacheHeaders</code> directly to <code>express.static</code>:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> express <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">express</span><span class="hl-string">'</span>;
+<span class="hl-keyword">import</span> &#123; setImmutableCacheHeaders &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui</span><span class="hl-string">'</span>;
+
+app.use(express.static(<span class="hl-string">'</span><span class="hl-string">./dist/public</span><span class="hl-string">'</span>, &#123;
+  setHeaders: setImmutableCacheHeaders,
+&#125;));
+</code></pre></code-block><p>With <code>node:http</code> (without Express), apply <code>IMMUTABLE_CACHE_CONTROL</code> using
+<code>isImmutableAssetPath()</code> or <code>createImmutableCacheHeaders()</code>:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123;
+  IMMUTABLE_CACHE_CONTROL,
+  isImmutableAssetPath,
+&#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">const</span> cacheControl <span class="hl-keyword">=</span> isImmutableAssetPath(pathname, &#123;
+  immutableAssets: hashedCssFiles,
+&#125;)
+  <span class="hl-keyword">?</span> <span class="hl-property">IMMUTABLE_CACHE_CONTROL</span>
+  <span class="hl-keyword">:</span> <span class="hl-string">'</span><span class="hl-string">no-cache</span><span class="hl-string">'</span>;
+res.setHeader(<span class="hl-string">'</span><span class="hl-string">Cache-Control</span><span class="hl-string">'</span>, cacheControl);
+</code></pre></code-block><p>Without <code>immutableAssets</code>, <code>isImmutableAssetPath()</code> matches only compiler-owned
+content-addressed paths: <code>components/&lt;tag&gt;.&lt;16-hex&gt;.webui.js</code> and
+<code>&lt;name&gt;.&lt;8-hex&gt;.webui.css</code>. Generic <code>.css</code> filenames with hex-looking suffixes
+(such as <code>app-20241101.css</code>) are never matched heuristically; supply trusted
+build metadata in <code>immutableAssets</code> (plus <code>root</code> for filesystem paths) when
+using custom hashed CSS templates like <code>[name]-[hash].[ext]</code>. Unhashed
+stylesheets, entry scripts, and paths containing <code>..</code> return <code>false</code>.</p><h2 id="reusing-protocol">Reusing Protocol <a class="header-anchor" href="/webui/build/integrations/node/#reusing-protocol" aria-label="Link to Reusing Protocol">#</a></h2><p>Load <code>protocol.bin</code> once and construct one <code>Protocol</code> for the lifetime of the
+server:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">const</span> protocol <span class="hl-keyword">=</span> <span class="hl-keyword">new</span> Protocol(
+  readFileSync(<span class="hl-string">'</span><span class="hl-string">./dist/protocol.bin</span><span class="hl-string">'</span>),
+  &#123; plugin: <span class="hl-string">'</span><span class="hl-string">webui</span><span class="hl-string">'</span> &#125;,
+);
+
+<span class="hl-keyword">const</span> server <span class="hl-keyword">=</span> createServer((req, res) <span class="hl-keyword">=&gt;</span> &#123;
+  <span class="hl-keyword">const</span> html <span class="hl-keyword">=</span> protocol.render(getState(req), &#123;
+    entry: <span class="hl-string">'</span><span class="hl-string">index.html</span><span class="hl-string">'</span>,
+    requestPath: req.url,
+  &#125;);
+  res.end(html);
+&#125;);
+</code></pre></code-block><p><code>Protocol</code> owns the loaded native artifact. The source <code>Buffer</code> can be released
+or reused after construction; subsequent renders use the loaded object.</p><p><code>protocol.render()</code> returns a UTF-8 <code>Buffer</code> so the native allocation can be
+passed directly to <code>response.end()</code>. Call <code>.toString('utf8')</code> only when
+JavaScript string operations are required. Use <code>protocol.renderStream()</code> when
+the HTTP integration can make progress from callbacks; callbacks are batched
+rather than invoked for every internal handler write. The callback is
+synchronous and its return value is ignored. A <code>false</code> result from
+<code>response.write()</code> cannot pause native rendering or wait for <code>drain</code>, so this
+API does not provide transport backpressure. Callback exceptions abort the
+render immediately and propagate to the caller.</p><h3 id="reusing-immutable-state">Reusing immutable state <a class="header-anchor" href="/webui/build/integrations/node/#reusing-immutable-state" aria-label="Link to Reusing immutable state">#</a></h3><p>When one state snapshot is rendered more than once, prepare it alongside the
+protocol:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">const</span> cachedState <span class="hl-keyword">=</span> protocol.prepareState(await loadCatalogState());
+
+<span class="hl-keyword">const</span> server <span class="hl-keyword">=</span> createServer((_req, res) <span class="hl-keyword">=&gt;</span> &#123;
+  res.end(protocol.renderPrepared(cachedState));
+&#125;);
+</code></pre></code-block><p>Preparation performs serialization and native JSON parsing once.
+<code>renderPrepared()</code> and <code>StreamingSession.start()</code> / <code>resume()</code> reuse the
+immutable native state and produce the same bytes as passing plain state for
+matching options. Later mutations to the source object are not visible; create
+a new prepared state when request data changes.</p><p>The opaque handle is process-local and cannot be serialized. It retains the
+native state tree until JavaScript garbage collection releases the handle, so
+this API trades resident native memory for lower repeated-render CPU and
+allocation pressure. Ordinary per-request state should continue to use
+<code>render()</code>.</p><h3 id="buildoptions">BuildOptions <a class="header-anchor" href="/webui/build/integrations/node/#buildoptions" aria-label="Link to BuildOptions">#</a></h3><p>Import this type from <code>@microsoft/webui/build.js</code>.</p><table><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>appDir</code></td><td><code>string</code></td><td>-</td><td>Path to app folder</td></tr><tr><td><code>entry</code></td><td><code>string</code></td><td><code>"index.html"</code></td><td>Entry file</td></tr><tr><td><code>css</code></td><td><code>"link" | "style" | "module"</code></td><td><code>"link"</code></td><td>CSS delivery strategy</td></tr><tr><td><code>dom</code></td><td><code>"shadow" | "light"</code></td><td><code>"shadow"</code></td><td>Fallback for unwrapped components; Light builds retain authored Shadow islands</td></tr><tr><td><code>cssBundle</code></td><td><code>boolean | CssBundleOptions</code></td><td><code>false</code></td><td>Merge component stylesheets into shared chunks, or configure declarative <code>&#123; tiers, pruneStandalone &#125;</code>. Superseded standalone Link CSS files are pruned by default (<code>pruneStandalone: true</code>). Composes with <code>css</code>; rejected with <code>css: "module"</code></td></tr><tr><td><code>cssOrder</code></td><td><code>"pre-order" | "post-order"</code></td><td><code>"pre-order"</code></td><td>Light-DOM style closure cascade order (<code>"post-order"</code> emits shared leaves/primitives before enclosing components)</td></tr><tr><td><code>lowerCascadeLayers</code></td><td><code>string[]</code></td><td><code>[]</code></td><td>Opt-in build-time CSS <code>@layer</code> lowering order (lowest to highest priority). Sorts layered rules by layer and specificity and lowers selectors via <code>:where(...)</code> so zero <code>@layer</code> blocks ship to the browser. See constraints below</td></tr><tr><td><code>plugin</code></td><td><code>string</code></td><td>-</td><td>Parser plugin name (see <a href="/webui/reference/plugins/">Plugins</a> for the available identifiers)</td></tr><tr><td><code>components</code></td><td><code>string[]</code></td><td>-</td><td>External component sources</td></tr><tr><td><code>componentAssetRoots</code></td><td><code>string[]</code></td><td>-</td><td>Root component tags emitted as static <code>.webui.js</code> ESM assets</td></tr><tr><td><code>metafile</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Return the build metafile (component asset graph and bundler-agnostic <code>chunkGroups</code>)</td></tr><tr><td><code>componentModules</code></td><td><code>Record&lt;string, string&gt;</code></td><td>-</td><td>Module specifiers keyed by custom element tag, for components without a usable <code>.ts</code> or <code>.js</code> sibling. Written verbatim in generated client modules</td></tr><tr><td><code>modulesOut</code></td><td><code>string</code></td><td><code>appDir</code></td><td>Directory you write generated client modules to; relative specifiers start here</td></tr><tr><td><code>projectionManifests</code></td><td><code>string[]</code></td><td>-</td><td>Optional bundle proof paths, checked for exact scripted-component coverage</td></tr><tr><td><code>projectionManifestObjects</code></td><td><code>&#123; path: string; manifest: unknown &#125;[]</code></td><td>-</td><td>In-memory bundle proof with logical paths for validating files</td></tr><tr><td><code>cssFileNameTemplate</code></td><td><code>string</code></td><td><code>"[name].[ext]"</code></td><td>Emitted filename template for Link-mode CSS. Tokens: <code>[name]</code>, <code>[hash]</code>, <code>[ext]</code></td></tr><tr><td><code>assetBase</code></td><td><code>string</code></td><td>-</td><td>Public URL or path ending in <code>/</code> that maps to the build output. Stored in the protocol; requests override it with <code>$webui.assetBase</code>. See <a href="/webui/reference/cli/">Asset base</a></td></tr><tr><td><code>legalComments</code></td><td><code>"inline" | "none"</code></td><td><code>"inline"</code></td><td>Preserve legal CSS comments inline, or strip all comments</td></tr><tr><td><code>minify</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Minify component <code>.css</code> files and inline <code>&lt;style&gt;</code> tags during build</td></tr><tr><td><code>theme</code></td><td><code>string</code></td><td>-</td><td>Design token theme JSON path or npm package name. Missing required CSS tokens fail the build (literal <code>var()</code> fallbacks are exempt)</td></tr><tr><td><code>emitJsSsr</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Also emit <code>result.jsSsr</code> (<code>.ssr.mjs</code>) and <code>result.jsSsrDeclaration</code> (<code>.ssr.d.mts</code>) from the compiled protocol in memory without re-decoding <code>protocol.bin</code></td></tr><tr><td><code>protocolShards</code></td><td><code>boolean | ProtocolShardOptions</code></td><td><code>false</code></td><td>Also emit route-split protocol shards (<code>result.protocolShards</code>: <code>outDir</code>, <code>shell</code>, <code>shards</code>, <code>offlineRoutes</code>, <code>routeHints</code>, <code>manifestJson</code>, <code>report</code>) alongside monolithic <code>protocol.bin</code>. Accepts <code>&#123; outDir?, sharedStrategy?, routeGroups?, lazyRegions?, offlineRoutes?, splitLazyOverlays? &#125;</code></td></tr></tbody></table><p>Unwrapped components default to generated open Shadow roots. Set <code>dom: "light"</code>
+to make them global Light DOM; authored sole open Shadow roots remain Shadow.
+Light CSS uses ordinary selectors, and <code>:host</code>, <code>:host-context</code>, and
+<code>::slotted</code> fail with <code>unsupported-light-css</code>.</p><p>When <code>lowerCascadeLayers</code> is non-empty, builds fail explicitly instead of
+silently altering CSS Cascade Level 5 precedence when:</p><ul><li>Lowered <code>@layer</code> rules span more than one emitted stylesheet in the same CSS
+tree (the Document Light-DOM tree or an isolated <code>ShadowRoot</code>), or can load
+after an unlayered stylesheet during SSR, client route navigation, or lazy
+activation (in practice, bundle all layered components for a tree into one
+first-loaded <code>cssBundle</code> tier or chunk).</li><li>A layered selector retains residual specificity that cannot be reduced to its
+target floor (for example <code>:host .title</code>, <code>:host:hover</code>, or <code>::part(x):hover</code>).</li><li>A lowered layer contains <code>!important</code>, <code>revert-layer</code>, nested style rules, an
+anonymous <code>@layer &#123; ... &#125;</code>, <code>@import ... layer(...)</code>, or an undeclared or
+conflicting <code>@layer</code> declaration.</li></ul><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">import</span> &#123; build &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">@microsoft/webui/build.js</span><span class="hl-string">'</span>;
+
+<span class="hl-keyword">const</span> result <span class="hl-keyword">=</span> build(&#123;
+  appDir: <span class="hl-string">'</span><span class="hl-string">./src</span><span class="hl-string">'</span>,
+  plugin: <span class="hl-string">'</span><span class="hl-string">webui</span><span class="hl-string">'</span>,
+&#125;);
+</code></pre></code-block><p>When <code>componentAssetRoots</code> is set, <code>componentAssetFiles</code> contains stable version
+4 ESM inputs: one module per asset-owned component plus a thin root entry with
+static imports for its closure. Entry-reachable dependencies stay external and
+asset-only records are removed from <code>result.protocol</code>. Pass these inputs to the
+application bundler, which owns final splitting, hashes, public paths, caching,
+and delivery. Component assets cannot be combined with <code>&lt;route&gt;</code>.</p><p>Set <code>metafile: true</code> to receive
+<code>result.metafile</code> when the build emits component assets or lazy packs. The JSON
+uses esbuild's <code>inputs</code>/<code>outputs</code> schema, root <code>entryPoint</code> records, and static
+<code>import-statement</code> edges, so it can be opened directly in an esbuild bundle
+analyzer. Its <code>lazyPacks</code> array lists every lazy pack, sorted by path, with the
+fields above except <code>fileName</code> and <code>content</code>; see
+<a href="/webui/reference/cli/#webui-build">Build metafile</a>.</p><p>The WebUI plugin <a href="/webui/build/hydration#build-time-state-projection">projects state from source</a>
+by default, so you can keep your own bundler. The returned protocol is
+self-contained, and <code>render()</code> does not load projection tooling.</p><p>The Node API requires the platform-specific native addon. Addon resolution and
+loading errors are returned directly and never trigger a CLI subprocess. Use
+the <code>webui</code> CLI explicitly when a filesystem-oriented build is preferred.</p><h3 id="buildstats">BuildStats <a class="header-anchor" href="/webui/build/integrations/node/#buildstats" aria-label="Link to BuildStats">#</a></h3><table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>durationMs</code></td><td><code>number</code></td><td>Build time in milliseconds</td></tr><tr><td><code>fragmentCount</code></td><td><code>number</code></td><td>Total fragments</td></tr><tr><td><code>componentCount</code></td><td><code>number</code></td><td>Components registered</td></tr><tr><td><code>cssFileCount</code></td><td><code>number</code></td><td>CSS files produced</td></tr><tr><td><code>protocolSizeBytes</code></td><td><code>number</code></td><td>Protocol binary size</td></tr><tr><td><code>tokenCount</code></td><td><code>number</code></td><td>CSS tokens discovered</td></tr></tbody></table><h2 id="progressive-streaming">Progressive Streaming <a class="header-anchor" href="/webui/build/integrations/node/#progressive-streaming" aria-label="Link to Progressive Streaming">#</a></h2><p>Choose the streaming entry point that matches how your server loads data and
+handles transport backpressure:</p><ul><li><strong>One-shot progressive SSR (<code>renderStreaming</code>):</strong> when all request state is
+already in memory and every <code>&lt;boundary&gt;</code> commits inline in document order as
+<code>"final"</code>. Available on both native <code>Protocol</code> (<code>protocol.renderStreaming()</code>,
+delivering UTF-8 <code>Buffer</code> chunks) and emitted AOT JS modules
+(<code>renderStreaming()</code> from <code>protocol.ssr.mjs</code>, delivering UTF-8 <code>Uint8Array</code>
+or <code>Buffer</code> chunks). Flushes are coalesced to committed <code>&lt;boundary&gt;</code>
+checkpoints and the terminal record. Like <code>renderStream()</code>, <code>onChunk</code> runs
+synchronously and its return value is ignored, so it cannot await
+<code>response.write()</code> socket backpressure (<code>drain</code>) or perform async work between
+boundaries; any exception thrown by <code>onChunk</code> aborts rendering immediately and
+rethrows.</li><li><strong>Host-driven progressive SSR (<code>streamResponse</code>):</strong> when your server needs
+shell-first flushing, async data loading per boundary, out-of-order deferral,
+live <code>update()</code> patches, or explicit socket backpressure.</li></ul><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">//</span><span class="hl-comment"> Native @microsoft/webui (Buffer chunks)
+</span>res.writeHead(<span class="hl-property">200</span>, &#123;
+  <span class="hl-string">'</span><span class="hl-string">Content-Type</span><span class="hl-string">'</span>: <span class="hl-string">'</span><span class="hl-string">text/html; charset=utf-8</span><span class="hl-string">'</span>,
+  <span class="hl-string">'</span><span class="hl-string">X-Accel-Buffering</span><span class="hl-string">'</span>: <span class="hl-string">'</span><span class="hl-string">no</span><span class="hl-string">'</span>,
+&#125;);
+protocol.renderStreaming(state, (chunk) <span class="hl-keyword">=&gt;</span> &#123;
+  res.<span class="hl-property">write</span>(chunk);
+&#125;, &#123; entry: <span class="hl-string">'</span><span class="hl-string">index.html</span><span class="hl-string">'</span>, requestPath: req.url &#125;);
+res.end();
+</code></pre></code-block><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-comment">//</span><span class="hl-comment"> Emitted AOT JS module (Uint8Array / Buffer chunks, no native addon)
+</span><span class="hl-keyword">import</span> &#123; renderStreaming &#125; <span class="hl-keyword">from</span> <span class="hl-string">'</span><span class="hl-string">./dist/protocol.ssr.mjs</span><span class="hl-string">'</span>;
+
+res.writeHead(<span class="hl-property">200</span>, &#123;
+  <span class="hl-string">'</span><span class="hl-string">Content-Type</span><span class="hl-string">'</span>: <span class="hl-string">'</span><span class="hl-string">text/html; charset=utf-8</span><span class="hl-string">'</span>,
+  <span class="hl-string">'</span><span class="hl-string">X-Accel-Buffering</span><span class="hl-string">'</span>: <span class="hl-string">'</span><span class="hl-string">no</span><span class="hl-string">'</span>,
+&#125;);
+renderStreaming(state, (chunk) <span class="hl-keyword">=&gt;</span> &#123;
+  res.<span class="hl-property">write</span>(chunk);
+&#125;, &#123; entry: <span class="hl-string">'</span><span class="hl-string">index.html</span><span class="hl-string">'</span>, requestPath: req.url &#125;);
+res.end();
+</code></pre></code-block><p><code>renderStream()</code> (non-progressive buffered HTML chunked at ~16 KiB) and
+<code>renderStreaming()</code> (progressive <code>&lt;boundary&gt;</code> checkpoints) both invoke a
+synchronous callback and ignore its return value, so neither can wait for
+<code>response.write()</code> backpressure. Use <code>streamResponse()</code> when the host needs to
+pace delivery or wait for boundary data.</p><p><code>protocol.streamResponse()</code> (and <code>streamResponse()</code> on emitted <code>.ssr.mjs</code>)
+inverts that. It opens a <strong>session</strong> whose methods return bytes, so your server
+owns the socket and backpressure:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">const</span> session <span class="hl-keyword">=</span> protocol.streamResponse(&#123;
+  entry: <span class="hl-string">'</span><span class="hl-string">index.html</span><span class="hl-string">'</span>,
+  requestPath: <span class="hl-string">'</span><span class="hl-string">/</span><span class="hl-string">'</span>,
+&#125;);
+
+res.writeHead(<span class="hl-property">200</span>, &#123;
+  <span class="hl-string">'</span><span class="hl-string">Content-Type</span><span class="hl-string">'</span>: <span class="hl-string">'</span><span class="hl-string">text/html; charset=utf-8</span><span class="hl-string">'</span>,
+  <span class="hl-string">'</span><span class="hl-string">X-Accel-Buffering</span><span class="hl-string">'</span>: <span class="hl-string">'</span><span class="hl-string">no</span><span class="hl-string">'</span>,
+&#125;);
+
+<span class="hl-keyword">let</span> step <span class="hl-keyword">=</span> session.start(initialState);
+<span class="hl-keyword">await</span> write(res, step.bytes);
+
+<span class="hl-keyword">while</span> (<span class="hl-keyword">!</span>step.done) &#123;
+  <span class="hl-keyword">const</span> boundary <span class="hl-keyword">=</span> step.boundary;
+  <span class="hl-keyword">if</span> (boundary) &#123;
+    <span class="hl-keyword">const</span> state <span class="hl-keyword">=</span> await loadBoundaryState(
+      boundary.owner,
+      boundary.name,
+      boundary.key,
+    );
+    step <span class="hl-keyword">=</span> session.resume(boundary.instanceId, state, <span class="hl-string">'</span><span class="hl-string">final</span><span class="hl-string">'</span>);
+  &#125; <span class="hl-keyword">else</span> &#123;
+    step <span class="hl-keyword">=</span> session.advance();
+  &#125;
+  <span class="hl-keyword">await</span> write(res, step.bytes);
+&#125;
+res.end();
+
+<span class="hl-keyword">async</span> <span class="hl-keyword">function</span> <span class="hl-attr">write</span>(res, chunk) &#123;
+  <span class="hl-keyword">if</span> (res.<span class="hl-property">write</span>(chunk)) <span class="hl-keyword">return</span>;
+  <span class="hl-comment">//</span><span class="hl-comment"> An aborted client never emits 'drain', and surfaces as 'close', not
+</span>  <span class="hl-comment">//</span><span class="hl-comment"> 'error' — so waiting on 'drain' alone would hang forever.
+</span>  <span class="hl-keyword">await</span> <span class="hl-keyword">new</span> <span class="hl-property">Promise</span>((ok, fail) <span class="hl-keyword">=&gt;</span> &#123;
+    <span class="hl-keyword">const</span> <span class="hl-attr">done</span> <span class="hl-keyword">=</span> (error) <span class="hl-keyword">=&gt;</span> &#123;
+      res.off(<span class="hl-string">'</span><span class="hl-string">drain</span><span class="hl-string">'</span>, onDrain);
+      res.off(<span class="hl-string">'</span><span class="hl-string">close</span><span class="hl-string">'</span>, onClose);
+      <span class="hl-keyword">if</span> (error) fail(error);
+      <span class="hl-keyword">else</span> ok();
+    &#125;;
+    <span class="hl-keyword">const</span> <span class="hl-attr">onDrain</span> <span class="hl-keyword">=</span> () <span class="hl-keyword">=&gt;</span> done();
+    <span class="hl-keyword">const</span> <span class="hl-attr">onClose</span> <span class="hl-keyword">=</span> () <span class="hl-keyword">=&gt;</span> done(<span class="hl-keyword">new</span> <span class="hl-property">Error</span>(<span class="hl-string">'</span><span class="hl-string">client disconnected</span><span class="hl-string">'</span>));
+    res.once(<span class="hl-string">'</span><span class="hl-string">drain</span><span class="hl-string">'</span>, onDrain);
+    res.once(<span class="hl-string">'</span><span class="hl-string">close</span><span class="hl-string">'</span>, onClose);
+  &#125;);
+&#125;
+</code></pre></code-block><p>The same shape works behind Express, Fastify, Hapi, or a raw socket. Boundaries
+are discovered at runtime through entries, reusable components, conditions, and
+the selected route. A boundary-bearing subtree under <code>&lt;for&gt;</code> fails the build
+with <code>boundary-in-repeat</code>; a whole <code>&lt;for&gt;</code> may sit inside one boundary.</p><p>For a coordinator-only head script, follow the
+<a href="/webui/build/hydration#separate-coordinator-and-application-assets">bundler-independent delivery contract</a>.
+Configure script URLs through your existing asset handoff; the native
+<code>StreamingSession</code> does not depend on a bundler or read asset manifests.
+The application explicitly calls <code>startStreaming(options?)</code> from
+<code>@microsoft/webui-framework/streaming-runtime.js</code> in its own early entry and registers
+that entry with its bundler.
+Application registrations may load later, but are required before their
+components become interactive.</p><h3 id="streamingsession">StreamingSession <a class="header-anchor" href="/webui/build/integrations/node/#streamingsession" aria-label="Link to StreamingSession">#</a></h3><table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody><tr><td><code>start(state)</code></td><td>Return <code>&#123; bytes, done, boundary? &#125;</code> through the first occurrence or terminal; accepts an object, JSON string, UTF-8 bytes, or <code>PreparedState</code></td></tr><tr><td><code>resume(instanceId, state, mode?)</code></td><td>Return only the targeted occurrence's bytes (inline in-order or out-of-order <code>&lt;template for&gt;</code> patch); accepts an object, JSON string, UTF-8 bytes, or <code>PreparedState</code></td></tr><tr><td><code>resumeCurrent(instanceId, mode?)</code></td><td>Commit the pending or deferred occurrence against the session's retained state without supplying a new state payload</td></tr><tr><td><code>advance()</code></td><td>Return following parent bytes after a committed occurrence, defer a pending <code>deferrable</code> occurrence with its placeholder and flush onward, or emit terminal once all deferred occurrences have resumed</td></tr><tr><td><code>deferredCount()</code></td><td>Return the number of deferred occurrences still awaiting <code>resume()</code> or <code>resumeCurrent()</code></td></tr><tr><td><code>update(instanceId, patch)</code></td><td>Return projected state bytes for a committed updatable occurrence</td></tr></tbody></table><p>A descriptor contains <code>instanceId</code>, <code>declarationId</code>, <code>owner</code>, <code>name</code>, <code>deferrable</code>, and an
+optional string or numeric <code>key</code>. Use those fields to load state, then pass
+<code>instanceId</code> back to <code>resume</code> / <code>resumeCurrent</code> (inline in order), or call
+<code>advance()</code> while <code>boundary.deferrable</code> is <code>true</code> to defer the occurrence and
+resolve it out of order once the shell reaches <code>body_end</code>.</p><p>Write and flush the boundary-only <code>resume</code> result before waiting for more data.
+<code>advance</code> carries the following parent content; the final step includes the
+document tail. <code>mode</code> is <code>"final"</code> by default or <code>"updatable"</code>.</p><p>An update never inserts markup or reruns hydration:</p><code-block><template shadowrootmode="open"><link rel="stylesheet" href="code-block.css" data-webui-resource="code-block" data-webui-strategy="link"><div class="wrapper"><button class="copy-btn" aria-label="Copy code">Copy</button><slot></slot></div></template><pre class="code-block"><code><span class="hl-keyword">const</span> patch <span class="hl-keyword">=</span> session.update(searchInstanceId, &#123; query: <span class="hl-string">'</span><span class="hl-string">webui</span><span class="hl-string">'</span> &#125;);
+<span class="hl-keyword">await</span> write(res, patch);
+</code></pre></code-block><p>An update may be written between the occurrence's <code>resume</code> and <code>advance</code>.
+Sessions are single-driver and independent. Hold one per in-flight request and
+stop driving it after a rendering or transport failure.</p></article><nav class="page-nav"><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;rust">← Rust</a><!--/wc--><!--wc--><!--/wc--><!--wc--><a href="&#x2F;webui&#x2F;build&#x2F;integrations&#x2F;go">Go →</a><!--/wc--></nav><!--wc--><footer class="site-footer">
+            <!--w1-->WebUI is an open-source project from Microsoft Edge. <a href="https://opensource.org/licenses/MIT">MIT licensed</a>. Built with <a href="/webui/reference/webui-press/">WebUI Press</a>. <a href="https://github.com/microsoft/webui">Source</a> &middot; <a href="/webui/ai/">AI reference</a> &middot; <a href="https://github.com/microsoft/webui/issues/new/choose">Feedback</a><!--/w1-->
+          </footer><!--/wc--></main></div><!--/wc--><script type="application/json" id="webui-data">{"buildId":"sha256:1dd785e1c2c36cf30201efd1c628e0a58705459430ce9e970c1c7383487dff40","styleInventory":"ff07","componentStyles":{"closures":{"code-block":["code-block"],"docs-appearance":["docs-appearance"],"docs-outline":["docs-outline"],"docs-search":["docs-search"],"docs-sidebar-navigation":["docs-sidebar-navigation"],"docs-site-navigation":["docs-site-navigation"],"docs-theme-toggle":["docs-theme-toggle"],"index.html":["docs-outline"],"webui-blockquote":["webui-blockquote"],"webui-press-tab":["webui-press-tab"],"webui-press-tab-panel":["webui-press-tab-panel"],"webui-press-tabs":["webui-press-tabs"]},"resources":{"code-block":{"href":"code-block.css","kind":"link"},"docs-appearance":{"href":"docs-appearance.css","kind":"link"},"docs-outline":{"href":"docs-outline.css","kind":"link"},"docs-search":{"href":"docs-search.css","kind":"link"},"docs-sidebar-navigation":{"href":"docs-sidebar-navigation.css","kind":"link"},"docs-site-navigation":{"href":"docs-site-navigation.css","kind":"link"},"docs-theme-toggle":{"href":"docs-theme-toggle.css","kind":"link"},"webui-blockquote":{"href":"webui-blockquote.css","kind":"link"},"webui-press-tab":{"href":"webui-press-tab.css","kind":"link"},"webui-press-tab-panel":{"href":"webui-press-tab-panel.css","kind":"link"},"webui-press-tabs":{"href":"webui-press-tabs.css","kind":"link"}},"strategy":"link","version":1},"css":["docs-site-navigation.css","docs-search.css","docs-sidebar-navigation.css","docs-appearance.css","docs-theme-toggle.css","docs-outline.css","webui-press-tabs.css","webui-press-tab.css","webui-press-tab-panel.css","code-block.css","webui-blockquote.css"],"state":{"label":"Copy","navigation":[{"text":"Docs","link":"/webui/start/","section":"start","fullLayout":false},{"text":"AI","link":"/webui/ai/","section":"ai","fullLayout":false},{"text":"Playground","link":"/webui/playground/","section":"playground","fullLayout":true},{"text":"GitHub","link":"https://github.com/microsoft/webui","section":"https://github.com/microsoft/webui","fullLayout":false}]},"staticHosts":["docs-sidebar-navigation"]}</script>
+
+<script type="module" src="/webui/index.js?v=f10ad4c3136f80d5"></script>
+<script type="module" src="/webui/assets/page-5.js?v=65cf9f12dcdab312"></script></body></html>

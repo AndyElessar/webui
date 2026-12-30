@@ -1,0 +1,1 @@
+:host{display:none}:host([active]){display:block}.panel ::slotted(.code-block),.panel ::slotted(pre){border-radius:0;margin:0}

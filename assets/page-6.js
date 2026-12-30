@@ -1,0 +1,1 @@
+import{a as e,c as t,d as n,i as r,l as i,n as a,o,r as s}from"./docs-theme-toggle-B2jBwS-2.js";import{t as c}from"./code-block-XAuiXOet.js";import{t as l}from"./docs-outline-DkBU0v7j.js";import{n as u,r as d,t as f}from"./webui-press-tab-panel-Db_eziJl.js";n({client:[c,o,l,e,r,s,a,d,u,f],styles:i,staticHosts:t});
